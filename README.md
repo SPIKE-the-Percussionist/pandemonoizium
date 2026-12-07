@@ -4,7 +4,7 @@
 
 v1.0 · a norns script by SPIKE the Percussionist · the NoiZ Temple · manipulate.net
 
-A hellish world of sound toys. Walk the map of the underworld and go into its places: the **TOWER**, the **HARP**, the **PACHINKO** and the **FACTORY** so far.
+A hellish world of sound toys. Walk the map of the underworld and go into its places: the **TOWER**, the **HARP**, the **PACHINKO** and the **FACTORY**.
 
 Turn the norns 90° clockwise to play it, with K1 and E1 at the top right. The screen is drawn standing up.
 
