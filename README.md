@@ -48,6 +48,8 @@ What the imps do: floor 2 left = an octave down, floor 2 right = a fifth up, flo
 
 ## Grid (128, portrait, USB top right)
 
+![grid in the tower](doc/grid_tower.png)
+
 | rows | what |
 |---|---|
 | 1–2 | the 16 bites: press to toss that skull in, press a lit one to take it away |
@@ -60,7 +62,11 @@ On the map, press a place to walk there, and press it again to go in.
 
 ## Arc (4 rings, portrait)
 
-Throw height, flick, mangle, burn time (turn right = longer). Hold K1 or the grid's SHIFT for clumsiness, catch speed, reverb and max skulls.
+![arc rings in all four places](doc/arc.png)
+
+Rings count from the top. Each column is one place: the white names are what the rings do, the grey names what they do while you hold K1 or the grid's SHIFT. On the map, ring 1 walks your imp from place to place.
+
+In the tower: throw height, flick, mangle, burn time (turn right = longer). Hold K1 or the grid's SHIFT for clumsiness, catch speed, reverb and max skulls.
 
 ## The Harp
 
@@ -80,6 +86,8 @@ A warped horror mass hangs over a harp and lets skulls go. They fall through 8 s
 | K1 + K3 | feed the mouth: everything falling gets eaten |
 
 Grid in the harp:
+
+![grid in the harp](doc/grid_harp.png)
 
 | rows | what |
 |---|---|
@@ -118,6 +126,8 @@ Four caves in the rock drop skulls. Two imps on ledges catch them in bone chutes
 | K1 + K3 | send out an imp (hold: park both imps) |
 
 Grid in the pachinko:
+
+![grid in the pachinko](doc/grid_pachinko.png)
 
 | rows | what |
 |---|---|
@@ -162,6 +172,8 @@ At the end of belts 1–3 a **trapdoor** drops the skull down to the next belt f
 | K1 + K3 | call the boss down now |
 
 Grid in the factory:
+
+![grid in the factory](doc/grid_factory.png)
 
 | rows | what |
 |---|---|
