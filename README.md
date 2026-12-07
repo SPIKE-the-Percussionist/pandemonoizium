@@ -126,7 +126,7 @@ Grid in the pachinko:
 | 15 | far left / far right: the parking spots (lit = parked; tap = send him out / call him home). Middle: gestures, hold (SHIFT + press latches): QUAKE (the machine shakes, skulls jostle), HELLFIRE (everything crushes the bits), STILL (no randomness, the imps freeze) |
 | 16 | SHIFT · MAW (hold 1 s: force the maw open) · MAP · PLAY |
 
-Arc in the pachinko: drop time, left aim, right aim, bounce. Hold K1 or SHIFT for hits to open the maw, meddle, reverb and max skulls. PARAMS > pachinko also has skulls at start, sink time, how long the maw stays open, how long it chews, maw savagery and buer long rides.
+Arc in the pachinko: drop time, left aim, right aim, bounce. Hold K1 or SHIFT for hits to open the maw, meddle, reverb and max skulls. PARAMS > pachinko also has skulls at start, sink time, how long the maw stays open, how long it chews, maw savagery and Buer long rides.
 
 ## The Factory
 
