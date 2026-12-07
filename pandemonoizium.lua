@@ -1,5 +1,5 @@
 -- pandemoNOIZium
--- v0.4.6
+-- v1.0
 -- SPIKE the Percussionist
 -- manipulate.net
 --
@@ -63,7 +63,7 @@ PK.init(FB, S)
 FA.init(FB, S)
 M.init(FB)
 
-local VERSION = "0.4.5"
+local VERSION = "1.0.0"
 local FPS = 30
 local scene = "map"
 local k1 = false

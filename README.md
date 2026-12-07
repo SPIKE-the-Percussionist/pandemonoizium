@@ -1,6 +1,6 @@
 # pandemoNOIZium
 
-v0.4.6 · a norns script by SPIKE the Percussionist · the NoiZ Temple · manipulate.net
+v1.0 · a norns script by SPIKE the Percussionist · the NoiZ Temple · manipulate.net
 
 A hellish world of sound toys. Walk the map of the underworld and go into its places: the **TOWER**, the **HARP**, the **PACHINKO** and the **FACTORY** so far. The first place is the **TOWER**: the Prince of Hell juggles skulls on his balcony, and every skull is a bite of your sample. The skulls in the air are the loop. He drops one now and then, and it tumbles down the tower. The imps fork it, change it and flick it back up to him, or it falls into the pit, burns away bit by bit and is reborn clean at the top as a new bite of the sample.
 
