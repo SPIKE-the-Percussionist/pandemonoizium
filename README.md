@@ -4,7 +4,7 @@
 
 v1.0 · a norns script by SPIKE the Percussionist · the NoiZ Temple · manipulate.net
 
-A hellish world of sound toys. Walk the map of the underworld and go into its places: the **TOWER**, the **HARP**, the **PACHINKO** and the **FACTORY** so far. The first place is the **TOWER**: the Prince of Hell juggles skulls on his balcony, and every skull is a bite of your sample. The skulls in the air are the loop. He drops one now and then, and it tumbles down the tower. The imps fork it, change it and flick it back up to him, or it falls into the pit, burns away bit by bit and is reborn clean at the top as a new bite of the sample.
+A hellish world of sound toys. Walk the map of the underworld and go into its places: the **TOWER**, the **HARP**, the **PACHINKO** and the **FACTORY** so far.
 
 Turn the norns 90° clockwise to play it, with K1 and E1 at the top right. The screen is drawn standing up.
 
@@ -25,6 +25,8 @@ Or copy the whole `pandemonoizium` folder into `dust/code/` on the norns. pandem
 E1–E3 pick a place: each turn walks your imp one place along the path, and he stops at every place on the way. K3 goes in. While you're on the map you hear the underworld rumble.
 
 ## The Tower
+
+The Prince of Hell juggles skulls on his balcony, and every skull is a bite of your sample. The skulls in the air are the loop. He drops one now and then, and it tumbles down the tower. The imps fork it, change it and flick it back up to him, or it falls into the pit, burns away bit by bit and is reborn clean at the top as a new bite of the sample.
 
 | control | does |
 |---|---|
