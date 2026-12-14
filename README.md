@@ -2,15 +2,17 @@
 
 # pandemoNOIZium
 
-v1.0 · a norns script by SPIKE the Percussionist · the NoiZ Temple · manipulate.net
+v2.0 · a norns script by SPIKE the Percussionist · the NoiZ Temple · manipulate.net
 
-A hellish world of sound toys. Walk the map of the underworld and go into its places: the **TOWER**, the **HARP**, the **PACHINKO** and the **FACTORY**.
+A hellish world of sound toys. Walk the map of the underworld and go into its places: the **TOWER**, the **HARP**, the **PACHINKO** and the **FACTORY**, and down below them, in THE DEAD LANDS, the **BONEYARD**, the **RACEWAY**, the **DATA PIT** and the **DUNGEON**.
 
 Turn the norns 90° clockwise to play it, with K1 and E1 at the top right.
 
 The screen is drawn in a portrait mode.
 
 ![the map, the TOWER, the HARP, the PACHINKO and the FACTORY](doc/screens.png)
+
+![THE DEAD LANDS: the map, the BONEYARD, the RACEWAY, the DATA PIT and the DUNGEON](doc/screens_deadlands.png)
 
 ## Install
 
@@ -25,6 +27,8 @@ Or copy the whole `pandemonoizium` folder into `dust/code/` on the norns. pandem
 ## The map
 
 E1–E3 pick a place: each turn walks your imp one place along the path, and he stops at every place on the way. K3 goes in. While you're on the map you hear the underworld rumble.
+
+The map has two areas. Past the FACTORY the path goes down into the fog bank (the blinking arrow) and comes out at the top of **THE DEAD LANDS**: craggy wastes, ruins and bone piles, with the **BONEYARD**, the **RACEWAY**, the **DATA PIT** and, at the bottom, the **DUNGEON**. Every place sits under clouds that part when your imp gets there. The map shows whichever area your imp is in. On the grid, press anywhere on the dim row where the arrow is (near the bottom of the caves, near the top of the Dead Lands) and the imp walks all the way to the other area. The two middle keys of the bottom row (4 and 5) jump straight to the caves or the Dead Lands.
 
 ## The Tower
 
@@ -62,7 +66,9 @@ On the map, press a place to walk there, and press it again to go in.
 
 ## Arc (4 rings, portrait)
 
-![arc rings in all four places](doc/arc.png)
+![arc rings in the four places of the caves](doc/arc.png)
+
+![arc rings in the four places of the Dead Lands](doc/arc_deadlands.png)
 
 Rings count from the top. Each column is one place: the white names are what the rings do, the grey names what they do while you hold K1 or the grid's SHIFT. On the map, ring 1 walks your imp from place to place.
 
@@ -97,7 +103,7 @@ Grid in the harp:
 | 15 | gestures, hold (SHIFT + press latches): SNAP (all strings cut), TUNE (all strings wander), STILL (no bounce), FEAST (the Flicker Imp stops guarding) |
 | 16 | SHIFT · MOUTH (hold 1 s: feed the mouth) · MAP · PLAY |
 
-Arc in the harp: drop time (up = longer), bounce, bite ↔ string, ring time. Hold K1 or SHIFT for scale (minor, phrygian, harm minor, hirajoshi, whole tone, diminished, chromatic), root, reverb and max skulls. PARAMS > harp also has scale, random bounce (sideways kicks, big springs back up, the odd string missed), skulls at start, knife twang (how loud a string's last pluck is when the knife imp cuts it: 65% is about a hard skull hit, 100% is louder, 0 is a silent cut) and flicker guard (how often the Flicker Imp swats). Every swat makes a tiny click of that skull's bite; turn it down or off with PARAMS > sound > bounce clicks (this also sets the tower's wall clicks).
+Arc in the harp: drop time (up = longer), bounce, bite ↔ string, ring time. Hold K1 or SHIFT for scale (minor, phrygian, harm minor, hirajoshi, whole tone, diminished, chromatic), root, reverb and max skulls. PARAMS > HARP also has scale, random bounce (sideways kicks, big springs back up, the odd string missed), skulls at start, knife twang (how loud a string's last pluck is when the knife imp cuts it: 65% is about a hard skull hit, 100% is louder, 0 is a silent cut) and flicker guard (how often the Flicker Imp swats). Every swat makes a tiny click of that skull's bite; turn it down or off with PARAMS > sound > bounce clicks (this also sets the tower's wall clicks).
 
 ## The Pachinko
 
@@ -105,9 +111,9 @@ Four caves in the rock drop skulls. Two imps on ledges catch them in bone chutes
 
 - **bone pins**: a tiny click, and a nudge up or down in pitch
 - **Belial and Asmodeus** (the two sigils): a hard kick, and the bite turns round (plays backwards, until another sigil turns it back)
-- **Buer** (the spinning wheel of goat legs): the skull rides the wheel round, stuttering, and gets flung off. Now and then one gets stuck on and goes round and round for seconds, stuttering faster as it spins (how often: PARAMS > pachinko > buer long rides)
+- **Buer** (the spinning wheel of goat legs): the skull rides the wheel round, stuttering, and gets flung off. Now and then one gets stuck on and goes round and round for seconds, stuttering faster as it spins (how often: PARAMS > PACHINKO > buer long rides)
 - **the fire**: crushes the bit depth, a bit more every time (the skull goes dark and scorched)
-- **the maw**: shut, skulls crack off its teeth. Hit it enough times (3 by default; the little lights under it count the hits) and it yawns open. Drop a skull in while it's open and the jaws snap shut on it: its bite loops while it chews, savagely: dropped lower, ground to grit and distorted, chopped up by the chomping jaws with a crunch on every bite (how savage: PARAMS > pachinko > maw savagery), then it's gone and comes back from the caves as a new bite. If nothing lands in it, it closes again after a while.
+- **the maw**: shut, skulls crack off its teeth. Hit it enough times (3 by default; the little lights under it count the hits) and it yawns open. Drop a skull in while it's open and the jaws snap shut on it: its bite loops while it chews, savagely: dropped lower, ground to grit and distorted, chopped up by the chomping jaws with a crunch on every bite (how savage: PARAMS > PACHINKO > maw savagery), then it's gone and comes back from the caves as a new bite. If nothing lands in it, it closes again after a while.
 - **the five lava pits**: a skull sinks, its bite looping and fading to nothing as it goes under, and comes back from the caves as a new bite.
 
 **The meddling imps**: two imps start parked on the ledges above the pits. Send one out and he wanders the playfield, swatting skulls about (with a little click: PARAMS > sound > bounce clicks). **The 16 little skulls along the top of the rock are your 16 bites**: they light up as they play.
@@ -138,7 +144,7 @@ Grid in the pachinko:
 | 15 | far left / far right: the parking spots (lit = parked; tap = send him out / call him home). Middle: gestures, hold (SHIFT + press latches): QUAKE (the machine shakes, skulls jostle), HELLFIRE (everything crushes the bits), STILL (no randomness, the imps freeze) |
 | 16 | SHIFT · MAW (hold 1 s: force the maw open) · MAP · PLAY |
 
-Arc in the pachinko: drop time, left aim, right aim, bounce. Hold K1 or SHIFT for hits to open the maw, meddle, reverb and max skulls. PARAMS > pachinko also has skulls at start, sink time, how long the maw stays open, how long it chews, maw savagery and Buer long rides.
+Arc in the pachinko: drop time, left aim, right aim, bounce. Hold K1 or SHIFT for hits to open the maw, meddle, reverb and max skulls. PARAMS > PACHINKO also has skulls at start, sink time, how long the maw stays open, how long it chews, maw savagery and Buer long rides.
 
 ## The Factory
 
@@ -188,7 +194,187 @@ Grid in the factory:
 | 15 | gestures, hold (SHIFT + press latches): STRIKE (all the imps stop and everything piles up; let go and every pile rushes on), OVERTIME (the imps work flat out, no slacking), NO FLOOR (every trapdoor drops: everything ends at the Regurgitator), FEED (every trapdoor shut: the Echo creature gets everything) |
 | 16 | SHIFT · BOSS (call him down) · MAP · PLAY |
 
-Arc in the factory: skull gap (turn right for a bigger gap), work speed, trapdoors, laziness. Hold K1 or SHIFT for jam size (the biggest pile lights up the ring), belt speed, reverb and max skulls. PARAMS > factory also has skulls at start, monster bite, and an amount for each monster: echo feedback, furnace drive, grind smear and spit back up (how often the Regurgitator sends a skull back round instead of swallowing it).
+Arc in the factory: skull gap (turn right for a bigger gap), work speed, trapdoors, laziness. Hold K1 or SHIFT for jam size (the biggest pile lights up the ring), belt speed, reverb and max skulls. PARAMS > FACTORY also has skulls at start, monster bite, and an amount for each monster: echo feedback, furnace drive, grind smear and spit back up (how often the Regurgitator sends a skull back round instead of swallowing it).
+
+## The Boneyard
+
+A stubby ball cannon in the corner fires skulls up off the top of the screen, and they rain down on the graveyard. Aim the cannon to drop skulls onto different areas. Spread scatters the skulls round the aim marker.
+
+What a skull hits decides what you hear:
+
+- **the ground**: the bite, plain, and a puff of dirt. The skull hops up and tumbles on down the screen. At the bottom, it's gone (or hops again, if **bounce** is turned up)
+- **something solid**: a headstone rings (big stones ring low, small ones high), the tall obelisk tolls like a deep bell, the dead tree knocks, the little far headstones ping, the cannon clangs. The skull ricochets and tumbles on down the screen, bouncing off whatever else is in its way. Falling skulls hit the tree and the headstones they pass, so most shots turn into a chain of bounces. Aim right at an undead or the hand and the skull drops past the stones behind it. Aim up into the sky and the skull tumbles down through everything from the top
+- **an undead**: two of them wander the yard. A hit drags the bite down an octave, growling and distorted, and smears it into a long groan, and the undead crumbles to a pile of bones that fades. A new one wanders in from off screen later
+- **the hand**: now and then a hand reaches up out of a grave. If a skull lands in it, the skull shakes harder and harder (crush time, 1 beat to 4 bars), then blows to pieces, and the hand goes back into the ground. Meanwhile the **graveyard quake**: the cannon stops, the yard shakes, the stones rock, and the sound stutters in time, tighter and tighter (1/8, 1/16, 1/32)
+
+Imps move the graves around: on the grid, press a grave, then press where it should go, and an imp comes out of the skull pit and drags it there. The grave you picked has a white outline until he puts it down. All ten can be moved, the little ones at the back too. A grave can stand anywhere among the dead tree's branches, but never on top of them: aim one at a branch and the imp sets it down at the nearest clear spot. Moving the graves changes which skulls ring stones.
+
+| control | does |
+|---|---|
+| E1 | fire rate (or, when the cannon fires on the clock, the division: 1 bar to 1/16) |
+| E2 | aim: far / near |
+| E3 | aim: left / right |
+| K1 + E1 | crush time (1 beat to 4 bars) |
+| K1 + E2 | spread |
+| K1 + E3 | the hand: never, rare, sometimes, often |
+| K2 | play / stop |
+| K3 / hold K3 | add a skull / take one away |
+| K1 + K2 | back to the map |
+| K1 + K3 | an imp drags the nearest grave to the aim marker |
+
+Grid in the boneyard:
+
+![grid in the boneyard](doc/grid_boneyard.png)
+
+| rows | what |
+|---|---|
+| 1–2 | the 16 bites: press to add that skull, press a lit one to take it away |
+| 3–14 | the yard. Press to aim there. Only the graves are lit (dim, flashing when a skull hits one), so the grid stays easy to read. Press a grave (it lights up full on the grid and gets a white outline on the screen), then press where it goes, and an imp drags it there (press it again to cancel and aim at it instead). SHIFT + a grave aims at it |
+| 15 | key 1: FIRE a skull now. Key 8: call THE HAND up |
+| 16 | SHIFT · MAP · PLAY |
+
+Arc in the boneyard: fire rate (or division), aim far/near, aim left/right, spread. Hold K1 or SHIFT for crush time, undead respawn, reverb and max skulls.
+
+PARAMS > BONEYARD also has: **bounce** (how springy the skulls are and how many things they hit before they drop: 0 is one hit, up to 11), skulls at start, cannon fires (free or on the clock), **fire while crushing** (off by default: the hand stops the cannon. Turn it on to keep firing through the quake), **quake** (off: no shaking and no stutter, the skull just shakes and blows up), **sound** (**ringing**, or **sample + effects**: no strings, what a skull hits changes your sample instead. Headstones pitch it by their size, the obelisk plays it low and slow, the far headstones an octave up, the cannon crunches it), the hand, and undead respawn time.
+
+The quake stutter is new in the engine, so after updating run **SYSTEM > RESTART** once.
+
+## The Raceway
+
+Seen from above: a road scrolls down the screen, and three imp cars race up it. Skulls lie on the road, and a car that runs one over crunches it, and that crunch is the sound. Each car does something different to the bite:
+
+- **the CRUSHER** (a heavy bone plow): crushes it, bitcrushed and a little lower
+- **the COFFIN** (a toe-pincher, driven foot first): chops it into a stutter
+- **the CAULDRON** (a pot on wheels): bends its pitch up or down
+
+The road is a loop: one lap is 1 to 16 bars (lap length). Skulls come round again every **skull repeat** (1, 2, 4, 8 or 16 bars, or every lap), counted on the road itself, so the pattern holds even on odd lap lengths. On the clock (the default) the road is locked to the tempo and every crunch lands on a 1/16; there's a start line once a lap and a marker every bar. Free, the road just runs at road speed.
+
+Skulls **wear down**: every crunch cracks one a bit more and the next crunch is quieter (with skull life 4: 100, 75, 50, 25 %), then it crumbles to dust. With **new skulls** set to imps toss them in (the default), imps keep the road topped up to max skulls. The road is the stereo field: a crunch plays where it happens, left to right.
+
+The imps steer themselves (imp steering: how restless). Now and then they overtake each other, and with **aggression** turned up one goes on a rampage: it surges forward and rams another car aside, with sparks and a clank. Obstacles turn up on the road too: a **tar pool** slows a car and smears its crunches, a **pothole** slams it sideways and its next crunches skip backwards, and a dead **branch** across the road rattles it (the first car over snaps the branch in two).
+
+| control | does |
+|---|---|
+| E1 | pick a car (it gets a white outline) |
+| E2 | nudge the picked car left / right |
+| E3 | skull repeat (1 bar ... 16 bars, every lap) |
+| K1 + E1 | road speed (when the road runs free) |
+| K1 + E2 | imp steering |
+| K1 + E3 | lap length (bars) |
+| K2 | play / stop |
+| K3 / hold K3 | add a skull / take one away |
+| K1 + K2 | back to the map |
+| K1 + K3 | road runs free / on the clock |
+
+Grid in the raceway:
+
+![grid in the raceway](doc/grid_raceway.png)
+
+| rows | what |
+|---|---|
+| 1–2 | the 16 bites: press to add that skull, press a lit one to take it away |
+| 3–14 | the road: 8 columns = the 8 lanes. A car is two lit keys: press it to pick it. Skulls stay dim: press one to take it away. Press anywhere else on the road to drop a skull there |
+| 16 | SHIFT · MAP · PLAY |
+
+Arc in the raceway: rings 1–3 are the three cars (CRUSHER, COFFIN, CAULDRON): turn one to nudge that car, and its pointer shows where it is across the road. Ring 4 is road speed when the road runs free, and lap length on the clock (it shows where you are in the lap). Hold K1 or SHIFT for skull repeat, imp steering, reverb and max skulls.
+
+PARAMS > RACEWAY also has: max skulls, skulls at start, road runs (free / on the clock), skull life (how many crunches a skull takes), new skulls (you feed them / imps toss them in), aggression, obstacles (how often: from about one every 2 minutes at 1% to one every few seconds at 100%) and stereo width.
+
+## The Data Pit
+
+An imp computer room, seen from above: light panels, tape drives, two oscilloscopes, a line printer, an operator console, a card reader and a blinker cabinet. It plays **bite-beat**, a play on bytebeat: on every step of the clock a little formula, shown under the title, gives a number from 0 to 255, and that number picks where in your sample the bite is read from (0 is a rest). So the pattern comes straight out of the formula, on the clock. The light panels show the real bits of the last steps, and one scope draws the formula's stepped wave.
+
+Pick from six formulas. Each has a number or two in it. The imps walk to the machines and work them, and when one finishes a job he may nudge one of the formula's numbers; the change lands on the next bar and the formula flashes. **Busyness** is how often and how fast they work.
+
+An imp starting on a machine may also set off that machine's **effect** (how often and how strong: effects; 0 = plain bite-beat). Each lands on the beat:
+
+- **tape drive**: a tape stop, 2 beats: the pitch dives and spins back up, and that drive's reels slow and stop with it
+- **oscilloscope**: a filter sweep down and back up over everything, 2 beats, its wave stretching flat on the screen
+- **line printer**: bitcrushed, chattering bites for a bar, while the paper feeds out
+- **operator console**: a beat-repeat stutter for a beat
+- **card reader**: the bites play backwards for a bar, while the cards shuffle
+- **blinker cabinet**: echoes on the eighths for a bar, its lights running faster and faster
+
+If a formula goes quiet for more than a bar (some sit on zeros for a long time after a reboot or a switch), the machines fall back to a plain count, a slow sweep through the sample, until the formula plays again.
+
+| control | does |
+|---|---|
+| E1 | formula |
+| E2 | step: 1/4, 1/4T, 1/8, 1/8T, 1/16, 1/16T, 1/32, 1/32T |
+| E3 | imp busyness |
+| K1 + E1 | the formula's 1st number |
+| K1 + E2 | the formula's 2nd number |
+| K1 + E3 | effects |
+| K2 | play / stop |
+| K3 | send an imp to work now |
+| hold K3 | the formula's numbers back as they were |
+| K1 + K2 | back to the map |
+| K1 + K3 | reboot (back to the start of the formula) |
+
+Grid in the data pit:
+
+![grid in the data pit](doc/grid_datapit.png)
+
+| rows | what |
+|---|---|
+| 1–12 | the bits of the last 12 steps as they played: 8 columns = bits 7 ... 0, the step now bright at the bottom |
+| 14 | hold a key: that bit is forced ON on every step |
+| 15 | hold a key: that bit is forced OFF (OFF wins). SHIFT + a key on row 14 or 15 latches it (press again with SHIFT to let go). Forced bits light the panels too, and all bits off is silence |
+| 16 | SHIFT · MAP · PLAY |
+
+Arc in the data pit: formula, step, imp busyness, effects. Hold K1 or SHIFT to fine-tune the formula's 1st and 2nd numbers, and for reverb and stereo width. Turning a number by hand keeps the imps off it for 2 bars.
+
+PARAMS > DATA PIT also has stereo width, reboot (t back to 0) and formula numbers back.
+
+The filter sweep is new in the engine, so after updating run **SYSTEM > RESTART** once.
+
+## The Dungeon
+
+An imp adventurer, with a sword and a shield, works his way down through an 8-bit dungeon on his own, and you set how wild it gets. It runs free (no clock). Everything he meets plays a bite: every creature carries one of your bites, and every fight, chest and trap plays it its own way.
+
+He goes down through corridors (floors joined by ladders, with jump gaps and spike strips), stairwells 1 to 3 screens long, the shaft (ledges zigzagging down), the hall (seen from above, between pillars), the rope bridge (its planks snap and fall behind him, each a bite sinking in pitch) and the ossuary (walls of skulls that chatter as he passes, a chord spelled out top to bottom). The room number is in the top right.
+
+- **small creatures**: the rat (a squeak), the bat (a flutter), the spider (a slow wobble as it drops on its thread), the slime (a muffled squelch) and the zombie (the BONEYARD's groan). Every kill ends with a short low thump
+- **big ones**: in the hall he may meet the FACTORY's **Echo creature** (its bite echoes on) or the **Grinder** (ground into a smear). He always fights them, and they hit back hard. Killing one drops a **heart** or a turkey leg
+- **chests**: a turkey leg (energy), gold and gems (a sparkle), a potion (a few seconds of speed and double hits), a key, or a **mimic** that bites back. A key opens the grate of a vault in a corridor wall, with a better chest inside
+- **hearts**: each adds one more energy pip, from 5 up to 8, for this dungeon
+- **fire bowls**: the shrines, under the chaos sigil. Lighting one for the first time gives +2 energy. If he's slain, he respawns at the last fire bowl he passed
+- **danger**: spikes and creatures cost him energy (the heart and pips in the top line). At zero he burns down like a skull in the pachinko's lava and rises again at the last fire bowl he passed (PARAMS > DUNGEON > respawn). He keeps what he found. Die 3 times in the same room and that room gets easier
+
+At the bottom of every dungeon is the **Lich's throne room**. The Lich throws spells at him (fire bolts, ice stars and dark rings), raises zombies out of cracks in the floor, and hitting it only drives it back. To finish it, he has to smash its soul jar off the pedestal: the glass shatters, the soul escapes and the Lich dissolves in a long burn-down. Then a new dungeon is built.
+
+| control | does |
+|---|---|
+| E1 | imp speed |
+| E2 | creatures: how many |
+| E3 | danger: how often things hit him, tougher creatures, more spikes and mimics, faster Lich spells |
+| K1 + E1 | treasure: how many chests |
+| K1 + E2 | big creatures: how often one turns up in the hall |
+| K1 + E3 | dungeon size: small, medium, large, huge (12, 20, 32 or 48 screens) |
+| K2 | play / stop |
+| K3 | drop a random creature into the room |
+| hold K3 | take one away (the last one you dropped first) |
+| K1 + K2 | back to the map |
+| K1 + K3 | build a new dungeon |
+
+Grid in the dungeon:
+
+![grid in the dungeon](doc/grid_dungeon.png)
+
+| rows | what |
+|---|---|
+| 1–2 | the 16 bites: lit while a creature in the room carries that bite. Press one to drop in a creature carrying it, press a lit one to take it away |
+| 3–14 | the room. It stays dark but for a flash where something lands: press to drop the picked creature there (it falls to the floor below). SHIFT + press clears the creatures there |
+| 15 | keys 1–5 pick the creature to drop: rat, bat, spider, slime, zombie (the picked one is lit) |
+| 16 | SHIFT · MAP · PLAY |
+
+Arc in the dungeon: imp speed (with the imp's energy shown at the bottom of the ring), creatures, danger, effects. Hold K1 or SHIFT for treasure, big creatures, reverb and dungeon size.
+
+PARAMS > DUNGEON also has: **respawn** (last fire bowl, this room or the start), **effects** (how strong the creatures' sound effects are: the echo, the smear, the chewing), stereo width, and build a new dungeon.
+
+## PARAMS
+
+The first page has what every place shares: the **sample** settings and the **sound** settings. Below them, each place has its own sub page (K3 opens it, K2 goes back): **TOWER**, **HARP**, **PACHINKO**, **FACTORY**, **BONEYARD**, **RACEWAY**, **DUNGEON** and **DATA PIT**. The last one, **SETUP**, has where the script starts (start at), fade time, underworld rumble, voices, and the grid, arc and screen settings.
 
 ## Sample
 
@@ -196,14 +382,15 @@ With no file chosen, pandemoNOIZium builds its own 16-hit hell kit. Pick a file 
 
 ## Sound
 
-PARAMS > sound sets the levels for the whole script:
+PARAMS > sound is for the whole script:
 
+- **output level**: the whole script
 - **bite level**: every skull's bite (and harp plucks)
 - **bounce clicks**: the tiny clicks when skulls hit the tower walls, when the Flicker Imp swats a skull in the harp, and when a meddling imp swats one in the pachinko (0 = no clicks)
-- **burn level**: skulls burning in the tower's pit
 - **reverb**, **reverb room**: the script's own reverb (the norns system reverb is switched off while pandemoNOIZium runs)
-- **voices**: how many bites can sound at once (lower it if the norns struggles)
-- **output level**: the whole script
+- **reborn skulls**: whether a skull comes back with a new bite or the same one
+
+Elsewhere: **burn level** (skulls burning in the tower's pit) is in PARAMS > TOWER, and **voices** (how many bites can sound at once: lower it if the norns struggles) is in PARAMS > SETUP.
 
 ## License
 

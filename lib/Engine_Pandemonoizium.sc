@@ -1,5 +1,5 @@
 // Engine_Pandemonoizium
-// pandemoNOIZium v0.4.5 - SPIKE the Percussionist
+// pandemoNOIZium v1.1.0 - SPIKE the Percussionist
 //
 // bites:  one-shot slices of the sample buffer (a skull being caught,
 //         struck, dropped or bouncing). rate glide, pan, bit depth.
@@ -18,13 +18,16 @@
 //         looping as it burns up inside: rising distortion), grind (a granular smear).
 // master: place level (fades when you leave a place), reverb, the
 //         underworld rumble (map), limiter.
+//         v1.1 (BONEYARD): the graveyard quake's stutter. everything in the place keeps
+//         repeating its last slice (stut = slice length in s, 0 = off); every
+//         \stutter command grabs a fresh slice, so new sounds come through on the next grab.
 //
 // with no sample loaded the engine builds its own hell kit (16 hits).
 // after every load it sends /pdm/loaded to lua (port 10111):
 //   duration, 64 overview peaks, onset count, onset times...
 
 Engine_Pandemonoizium : CroneEngine {
-	var buf, placeBus, biteGroup, burnGroup, master;
+	var buf, placeBus, biteGroup, burnGroup, master, stutBuf;
 	var voices, maxVoices = 24, burnSpeed = 1;
 	var lua;
 
@@ -266,11 +269,31 @@ Engine_Pandemonoizium : CroneEngine {
 			Out.ar(out, gr * env * amp * 0.9);
 		}).add;
 
+		// 2 s of the place's sound, always being written, for the quake stutter
+		stutBuf = Buffer.alloc(s, 96000, 2);
+
 		SynthDef(\pdmMaster, {
-			arg in = 0, out = 0, place = 1, fade = 2, verb = 0.2, room = 0.6, rumble = 0, amp = 0.8;
+			arg in = 0, out = 0, place = 1, fade = 2, verb = 0.2, room = 0.6, rumble = 0, amp = 0.8,
+			sbuf = 0, stut = 0, t_grab = 0, t_sweep = 0, swdur = 1, swlo = 400;
 			var sig = In.ar(in, 2) * Lag.kr(place, fade);
+			// v1.4 DATA PIT scope: a resonant low-pass sweeps down and back up over swdur s (out of the way otherwise)
+			var sw = EnvGen.kr(Env([0, 1, 0], [0.4, 0.6], \sin), t_sweep, timeScale: swdur.max(0.05));
+			var cutf = 18000 * ((swlo.clip(60, 18000) / 18000) ** sw);
+			var swet = (sw * 6).clip(0, 1);
+			var frames = BufFrames.kr(sbuf);
+			var w = Phasor.ar(0, 1, 0, frames);
+			var len = (stut.max(0.01) * SampleRate.ir).min(frames * 0.45);
+			var grab = K2A.ar(t_grab);
+			var endp = Latch.ar(w, grab);
+			var r = Phasor.ar(grab, 1, 0, len);
+			var rd = BufRd.ar(2, sbuf, (endp - len + r).wrap(0, frames), 1, 2);
+			var edge = (r.min(len - r) / (0.004 * SampleRate.ir)).clip(0, 1);
+			var on = Lag.kr(stut > 0, 0.01);
 			var rum = (LPF.ar(BrownNoise.ar, 90) * 0.6) + (SinOsc.ar(36 + LFNoise1.kr(0.07, 3)) * 0.25);
 			rum = rum * LFNoise2.kr(0.2).range(0.4, 1) * Lag.kr(rumble, 1.5);
+			BufWr.ar(sig, sbuf, w);
+			sig = (sig * (1 - on)) + (rd * edge * on);
+			sig = (sig * (1 - swet)) + (RLPF.ar(sig, cutf.clip(60, 18000), 0.3) * swet);
 			sig = FreeVerb2.ar(sig[0], sig[1], verb.clip(0, 1), room.clip(0, 1), 0.5);
 			sig = sig + Pan2.ar(rum, LFNoise1.kr(0.05) * 0.4);
 			sig = Limiter.ar(LeakDC.ar(sig) * amp, 0.95);
@@ -279,7 +302,7 @@ Engine_Pandemonoizium : CroneEngine {
 
 		s.sync;
 
-		master = Synth.new(\pdmMaster, [\in, placeBus.index, \out, context.out_b.index],
+		master = Synth.new(\pdmMaster, [\in, placeBus.index, \out, context.out_b.index, \sbuf, stutBuf.bufnum],
 			context.xg, \addToTail);
 
 		// a skull's bite: start (s), dur (s), rate, rate at the end, glide (s), pan, amp, bits
@@ -384,6 +407,12 @@ Engine_Pandemonoizium : CroneEngine {
 			voices.clear;
 		});
 
+		// BONEYARD quake: repeat the last len seconds of everything (0 = stop). each call grabs a fresh slice.
+		this.addCommand(\stutter, "f", { |msg| master.set(\stut, msg[1], \t_grab, 1) });
+
+		// v1.4 DATA PIT: a filter sweep over everything: dur (s), the lowest cutoff (Hz)
+		this.addCommand(\sweep, "ff", { |msg| master.set(\swdur, msg[1], \swlo, msg[2], \t_sweep, 1) });
+
 		this.addCommand(\maxVoices, "i", { |msg| maxVoices = msg[1].asInteger.clip(4, 64) });
 
 		[\rumble, \verb, \room, \amp].do({ |key|
@@ -412,5 +441,6 @@ Engine_Pandemonoizium : CroneEngine {
 		burnGroup.free;
 		if(buf.notNil, { buf.free });
 		placeBus.free;
+		stutBuf.free;
 	}
 }

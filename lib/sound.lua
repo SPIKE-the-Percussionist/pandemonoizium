@@ -145,6 +145,37 @@ function S.bite(i, o)
     (o.amp or 1) * p("bite_level"), o.bits or 16)
 end
 
+-- v1.4 DATA PIT: a bite from ANYWHERE in the sample. pos 0-1 = how far through the chosen part of it
+-- (PARAMS sample start / end), dur in s. o: semi, semi_end, glide, rev, pan, amp, bits
+function S.at(pos, dur, o)
+  if not (S.ready and S.dur > 0) then return end
+  o = o or {}
+  local a = util.clamp(p("smp_start"), 0, 1) * S.dur
+  local b = util.clamp(p("smp_end"), 0, 1) * S.dur
+  if b < a + 0.05 then b = math.min(S.dur, a + 0.05) end
+  local start = a + (b - a) * util.clamp(pos, 0, 1)
+  local semi = o.semi or 0
+  local rate = 2 ^ (semi / 12)
+  local d = math.max(0.01, math.min(dur, (S.dur - start) / rate))
+  local r0, r1 = rate, 2 ^ ((o.semi_end or semi) / 12)
+  if o.rev then
+    start = math.min(S.dur, start + d * rate)
+    r0, r1 = -r0, -r1
+  end
+  if o.echo then                                -- through the echo synth: o.delay s apart, fading by o.fb
+    engine.echo(start, d, r0, util.clamp(o.pan or 0, -1, 1), (o.amp or 1) * p("bite_level"), o.bits or 16,
+      util.clamp(o.tone or 0, -1, 1), util.clamp(o.delay or 0.375, 0.02, 1.9), util.clamp(o.fb or 0.5, 0, 0.92))
+    return
+  end
+  engine.bite(start, d, r0, r1, o.glide or 0.01, util.clamp(o.pan or 0, -1, 1),
+    (o.amp or 1) * p("bite_level"), o.bits or 16)
+end
+
+-- v1.4 DATA PIT: a filter sweep over the whole place (down to lo Hz and back up, over dur s)
+function S.sweep(dur, lo)
+  engine.sweep(math.max(0.05, dur), util.clamp(lo or 400, 60, 18000))
+end
+
 -- a bite with retriggers (stutter): n extra hits inside the same time
 function S.stutter(i, o, n)
   if not n or n <= 0 then S.bite(i, o) return end
@@ -195,6 +226,12 @@ function S.loop(i, o)
   if o.rev then rate = -rate end
   engine.loop(sl.start, len, rate, o.hold or 0, math.max(0.05, o.fade or 1), util.clamp(o.pan or 0, -1, 1),
     (o.amp or 1) * p("bite_level"), o.bits or 16, o.sink or 0, o.chew or 0)
+end
+
+-- BONEYARD: the graveyard quake. everything in the place repeats its last len seconds
+-- (0 = stop). each call grabs a fresh slice. (v1.1 engine: needs SYSTEM > RESTART once)
+function S.quake(len)
+  engine.stutter(math.max(0, len or 0))
 end
 
 -- a skull burning in the pit

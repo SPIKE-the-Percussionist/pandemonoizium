@@ -121,6 +121,9 @@ local F = {
   ["%"] = "101001010100101", ["?"] = "110001010000010", ["!"] = "010010010000010",
   [">"] = "100010001010100", ["<"] = "001010100010001", ["+"] = "000010111010000",
   ["#"] = "101111101111101", ["*"] = "000101010101000", ["="] = "000111000111000",
+  -- v1.4 (DATA PIT formulas)
+  ["("] = "001010010010001", [")"] = "100010010010100", ["|"] = "010010010010010",
+  ["&"] = "010101010101011", ["^"] = "010101000000000",
 }
 for k, g in pairs(F) do
   local t = {}
@@ -153,6 +156,24 @@ function FB.save()
 end
 
 function FB.load(t) table.move(t, 1, W * H, 1, buf) end
+
+-- v1.1 (BONEYARD quake): move the picture by dx, dy, rows from `top` down only (the HUD stays put).
+-- what's uncovered goes black.
+local tmp = {}
+function FB.shift(dx, dy, top)
+  if dx == 0 and dy == 0 then return end
+  top = top or 0
+  table.move(buf, 1, W * H, 1, tmp)
+  for y = top, H - 1 do
+    local sy = y - dy
+    for x = 0, W - 1 do
+      local sx = x - dx
+      local v = 0
+      if sx >= 0 and sx < W and sy >= top and sy < H then v = tmp[sy * W + sx + 1] end
+      buf[y * W + x + 1] = v
+    end
+  end
+end
 
 -- turn it onto the norns screen.
 -- v0.1.2: one screen.poke() a frame (the whole 128 x 64 picture as one string,

@@ -1,5 +1,5 @@
 -- pandemoNOIZium
--- v1.0
+-- v2.0
 -- SPIKE the Percussionist
 -- manipulate.net
 --
@@ -9,6 +9,7 @@
 --
 -- MAP    E1-E3 pick a place
 --        K3 go in
+--        grid row 16, middle keys: map page 1 / 2
 -- TOWER  E1 clumsiness
 --        E2 flick strength
 --        E3 burn time
@@ -39,6 +40,38 @@
 --        K1+E2 laziness
 --        K1+E3 monster bite
 --        K1+K3 call the boss
+-- BONEYARD E1 fire rate (timed: division)
+--        E2 aim near / far
+--        E3 aim left / right
+--        K1+E1 crush time, K1+E2 spread
+--        K1+E3 the hand (how often)
+--        K1+K3 imp drags a grave to the aim
+-- RACEWAY E1 pick a car
+--        E2 nudge it left / right
+--        E3 skull repeat (bars)
+--        K1+E1 road speed (free)
+--        K1+E2 imp steering
+--        K1+E3 lap length (bars)
+--        K1+K3 free / on the clock
+-- DUNGEON E1 imp speed
+--        E2 creatures
+--        E3 danger
+--        K1+E1 treasure
+--        K1+E2 big creatures
+--        K1+E3 dungeon size
+--        K1+K3 a new dungeon
+-- DATA PIT grid: rows 1-12 the bits, row 14
+--        hold = bit ON, 15 = bit OFF
+--        (SHIFT + press latches)
+-- DATA PIT E1 formula
+--        E2 step (1/4 ... 1/32T)
+--        E3 imp busyness
+--        K1+E1 / K1+E2 the formula's
+--        1st / 2nd number
+--        K1+E3 effects
+--        K3 send an imp to work
+--        hold K3 numbers back
+--        K1+K3 reboot (t = 0)
 -- GRID   128, portrait:
 --        bites, the tower, faders,
 --        gestures, SHIFT/PIT/MAP/PLAY
@@ -55,15 +88,23 @@ local T = include("lib/tower")
 local HP = include("lib/harp")      -- v0.2: HELL HARP
 local PK = include("lib/pachinko")  -- v0.3: HELL PACHINKO
 local FA = include("lib/factory")   -- v0.4: FACTORY
+local BY = include("lib/boneyard")  -- v1.1: BONEYARD (the Dead Lands)
+local RW = include("lib/raceway")   -- v1.2: RACEWAY (the Dead Lands)
+local DG = include("lib/dungeon")   -- v1.3: DUNGEON (the Dead Lands)
+local DP = include("lib/datapit")   -- v1.4: DATA PIT (the Dead Lands, place 3)
 local M = include("lib/map")
 local SPL = include("lib/splash") -- the NoiZ Temple startup screen (turned)
 T.init(FB, S)
 HP.init(FB, S)
 PK.init(FB, S)
 FA.init(FB, S)
+BY.init(FB, S)
+RW.init(FB, S)
+DG.init(FB, S)
+DP.init(FB, S)
 M.init(FB)
 
-local VERSION = "1.0.0"
+local VERSION = "2.0.0"
 local FPS = 30
 local scene = "map"
 local k1 = false
@@ -80,16 +121,23 @@ local function pct(p) return string.format("%d%%", math.floor(p:get() * 100 + 0.
 -- v0.4.6 (SPIKE): burn TIME, up = longer (0 = 0.8 s ... 1 = 20 s). Param id still burn_rate.
 local function burn_secs(v) return 20 * (0.04 ^ (1 - v)) end
 -- v0.1.6: slow to fast, each straight value followed by its triplet
+local BY_HAND = { "never", "rare", "sometimes", "often" }
 local CATCH = { "1/2", "1/2T", "1/4", "1/4T", "1/8", "1/8T", "1/16", "1/16T" }
 
 local function say(s)
   if scene == "tower" then T.say(s) elseif scene == "harp" then HP.say(s)
-  elseif scene == "pachinko" then PK.say(s) elseif scene == "factory" then FA.say(s) else M.say(s) end
+  elseif scene == "pachinko" then PK.say(s) elseif scene == "factory" then FA.say(s)
+  elseif scene == "boneyard" then BY.say(s) elseif scene == "raceway" then RW.say(s)
+  elseif scene == "dungeon" then DG.say(s) elseif scene == "datapit" then DP.say(s) else M.say(s) end
 end
 
 -- the place we're in (tower or harp), for the things they share
 local function here()
   if scene == "harp" then return HP elseif scene == "pachinko" then return PK elseif scene == "factory" then return FA end
+  if scene == "boneyard" then return BY end
+  if scene == "raceway" then return RW end
+  if scene == "dungeon" then return DG end
+  if scene == "datapit" then return DP end
   return T
 end
 
@@ -127,6 +175,35 @@ local LABEL = {
   fac_bite = function() return "BITE " .. math.floor(params:get("fac_bite") * 100 + 0.5) .. "%" end,
   fac_jam = function() return "JAM " .. params:get("fac_jam") end,
   fac_skulls = function() return "MAX " .. params:get("fac_skulls") end,
+  by_rate = function() return string.format("RATE %.1fS", BY.fire_secs()) end,
+  by_div = function() return "EVERY " .. BY.DIVS[params:get("by_div")] end,
+  -- (aim: no popup, the crosshairs show it. SPIKE, v1.2 cleanup)
+  by_spread = function() return "SPREAD " .. math.floor(params:get("by_spread") * 100 + 0.5) .. "%" end,
+  by_crush = function() return "CRUSH " .. string.upper(BY.CRUSH[params:get("by_crush")]) end,
+  by_respawn = function() return string.format("RESPAWN %dS", math.floor(params:get("by_respawn") + 0.5)) end,
+  by_hand = function() return "HAND " .. string.upper(BY_HAND[params:get("by_hand")]) end,
+  by_skulls = function() return "MAX " .. params:get("by_skulls") end,
+  rw_lap = function() return "LAP " .. params:get("rw_lap") .. ((params:get("rw_lap") == 1) and " BAR" or " BARS") end,
+  rw_speed = function()
+    if params:get("rw_mode") == 2 then return "ON THE CLOCK" end
+    return "SPEED " .. math.floor(params:get("rw_speed") * 100 + 0.5) .. "%"
+  end,
+  rw_aggro = function() return "AGGRO " .. math.floor(params:get("rw_aggro") * 100 + 0.5) .. "%" end,
+  rw_repeat = function() return "REPEAT " .. string.upper(RW.REPEATS[params:get("rw_repeat")]) end,
+  rw_steer = function() return "STEER " .. math.floor(params:get("rw_steer") * 100 + 0.5) .. "%" end,
+  rw_obst = function() return "OBSTACLES " .. math.floor(params:get("rw_obst") * 100 + 0.5) .. "%" end,
+  rw_skulls = function() return "MAX " .. params:get("rw_skulls") end,
+  dg_speed = function() return "SPEED " .. math.floor(params:get("dg_speed") * 100 + 0.5) .. "%" end,
+  dg_crowd = function() return "CREATURES " .. math.floor(params:get("dg_crowd") * 100 + 0.5) .. "%" end,
+  dg_danger = function() return "DANGER " .. math.floor(params:get("dg_danger") * 100 + 0.5) .. "%" end,
+  dg_treasure = function() return "TREASURE " .. math.floor(params:get("dg_treasure") * 100 + 0.5) .. "%" end,
+  dg_big = function() return "BIG ONES " .. math.floor(params:get("dg_big") * 100 + 0.5) .. "%" end,
+  dg_size = function() return "SIZE " .. string.upper(DG.SIZE_NAMES[params:get("dg_size")]) end,
+  dg_fx = function() return "EFFECTS " .. math.floor(params:get("dg_fx") * 100 + 0.5) .. "%" end,
+  dp_div = function() return "STEP " .. DP.DIVS[params:get("dp_div")] end,
+  dp_busy = function() return "BUSY " .. math.floor(params:get("dp_busy") * 100 + 0.5) .. "%" end,
+  dp_fx = function() return "EFFECTS " .. math.floor(params:get("dp_fx") * 100 + 0.5) .. "%" end,
+  dp_width = function() return "WIDTH " .. math.floor(params:get("dp_width") * 100 + 0.5) .. "%" end,
 }
 
 local function pdelta(id, d)
@@ -201,6 +278,54 @@ local function enter_factory()
   FA.start()
 end
 
+local function enter_boneyard()
+  fade_id = fade_id + 1
+  engine.killAll()
+  engine.place(1, 0.05)
+  engine.rumble(0)
+  scene = "boneyard"
+  BY.running = true
+  BY.gest = {}
+  latched, held_gest = {}, {}
+  BY.start()
+end
+
+local function enter_raceway()
+  fade_id = fade_id + 1
+  engine.killAll()
+  engine.place(1, 0.05)
+  engine.rumble(0)
+  scene = "raceway"
+  RW.running = true
+  RW.gest = {}
+  latched, held_gest = {}, {}
+  RW.start()
+end
+
+local function enter_dungeon()
+  fade_id = fade_id + 1
+  engine.killAll()
+  engine.place(1, 0.05)
+  engine.rumble(0)
+  scene = "dungeon"
+  DG.running = true
+  DG.gest = {}
+  latched, held_gest = {}, {}
+  DG.start()
+end
+
+local function enter_datapit()
+  fade_id = fade_id + 1
+  engine.killAll()
+  engine.place(1, 0.05)
+  engine.rumble(0)
+  scene = "datapit"
+  DP.running = true
+  DP.gest = {}
+  latched, held_gest = {}, {}
+  DP.start()
+end
+
 local function to_map()
   if scene == "map" then return end
   scene = "map"
@@ -213,6 +338,10 @@ local function to_map()
   HP.reset()
   PK.reset()
   FA.reset()
+  BY.reset()
+  RW.reset()
+  DG.reset()
+  DP.reset()
   clock.run(function()
     clock.sleep(ft + 0.2)
     if fade_id == id then
@@ -229,6 +358,10 @@ local function enter_selected()
   elseif pl.scene == "harp" then enter_harp()
   elseif pl.scene == "pachinko" then enter_pachinko()
   elseif pl.scene == "factory" then enter_factory()
+  elseif pl.scene == "boneyard" then enter_boneyard()
+  elseif pl.scene == "raceway" then enter_raceway()
+  elseif pl.scene == "dungeon" then enter_dungeon()
+  elseif pl.scene == "datapit" then enter_datapit()
   else enter_tower() end
 end
 
@@ -236,6 +369,10 @@ local function set_running(on)
   if scene == "harp" then HP.running = on return end
   if scene == "pachinko" then PK.running = on return end
   if scene == "factory" then FA.running = on; FA.step_beat = clock.get_beats() return end
+  if scene == "boneyard" then BY.running = on return end
+  if scene == "raceway" then RW.running = on; RW.rebase() return end
+  if scene == "dungeon" then DG.running = on return end
+  if scene == "datapit" then DP.running = on return end
   T.running = on
   T.step_beat = clock.get_beats()
   T.set_burn_mult(T.burn_mult)   -- burning pauses with everything else
@@ -260,6 +397,30 @@ local function belt_loop()
   while alive do
     clock.sync(FA.step_beats())
     if alive and scene == "factory" and FA.running then FA.on_step() end
+  end
+end
+
+-- BONEYARD's cannon, when it fires on the clock
+local function cannon_loop()
+  while alive do
+    clock.sync(BY.step_beats())
+    if alive and scene == "boneyard" then BY.on_step() end
+  end
+end
+
+-- RACEWAY on the clock: the cars meet the skulls on the 1/16
+local function race_loop()
+  while alive do
+    clock.sync(1 / 4)
+    if alive and scene == "raceway" then RW.on_step() end
+  end
+end
+
+-- DATA PIT: the bite-beat steps on the clock (PARAMS > step)
+local function pit_loop()
+  while alive do
+    clock.sync(DP.step_beats())
+    if alive and scene == "datapit" then DP.on_step() end
   end
 end
 
@@ -321,6 +482,12 @@ function key(n, z)
         end)
       elseif scene == "harp" then HP.feed()
       elseif scene == "factory" then FA.call_boss()
+      elseif scene == "boneyard" then BY.move_to_aim()
+      elseif scene == "raceway" then
+        params:set("rw_mode", (params:get("rw_mode") == 1) and 2 or 1)
+        RW.say((params:get("rw_mode") == 2) and "ON THE CLOCK" or "FREE")
+      elseif scene == "dungeon" then DG.new_dungeon()
+      elseif scene == "datapit" then DP.reboot(); DP.say("REBOOT")
       else burn_pit() end
       return
     end
@@ -340,6 +507,55 @@ end
 function enc(n, d)
   if SPL.active then SPL.skip() return end
   if scene == "map" then M.delta(d) return end
+  if scene == "datapit" then
+    if k1 then
+      if n == 1 then DP.set_num(1, d > 0 and 1 or -1)
+      elseif n == 2 then DP.set_num(2, d > 0 and 1 or -1)
+      else pdelta("dp_fx", d) end
+    else
+      if n == 1 then pdelta("dp_formula", d > 0 and 1 or -1)
+      elseif n == 2 then pdelta("dp_div", d > 0 and 1 or -1)
+      else pdelta("dp_busy", d) end
+    end
+    return
+  end
+  if scene == "dungeon" then
+    if k1 then
+      if n == 1 then pdelta("dg_treasure", d)
+      elseif n == 2 then pdelta("dg_big", d)
+      else pdelta("dg_size", d > 0 and 1 or -1) end
+    else
+      if n == 1 then pdelta("dg_speed", d)
+      elseif n == 2 then pdelta("dg_crowd", d)
+      else pdelta("dg_danger", d) end
+    end
+    return
+  end
+  if scene == "raceway" then
+    if k1 then
+      if n == 1 then pdelta("rw_speed", d)
+      elseif n == 2 then pdelta("rw_steer", d)
+      else pdelta("rw_lap", d > 0 and 1 or -1) end        -- round 4 (SPIKE): lap here, obstacles in PARAMS
+    else
+      if n == 1 then RW.pick(RW.sel + (d > 0 and 1 or -1))
+      elseif n == 2 then RW.nudge(d * 1.5)
+      else pdelta("rw_repeat", d > 0 and 1 or -1) end
+    end
+    return
+  end
+  if scene == "boneyard" then
+    if k1 then
+      if n == 1 then pdelta("by_crush", d > 0 and 1 or -1)
+      elseif n == 2 then pdelta("by_spread", d)
+      else pdelta("by_hand", d > 0 and 1 or -1) end
+    else
+      if n == 1 then
+        if params:get("by_mode") == 2 then pdelta("by_div", d > 0 and 1 or -1) else pdelta("by_rate", d) end
+      elseif n == 2 then pdelta("by_aim_y", d)
+      else pdelta("by_aim_x", d) end
+    end
+    return
+  end
   if scene == "factory" then
     if k1 then
       if n == 1 then pdelta("fac_belt", d > 0 and 1 or -1)
@@ -677,6 +893,175 @@ local function pachinko_key(c, r, z)
   end
 end
 
+-- ---------- grid: BONEYARD ----------
+-- rows 1-2 bites, 3-14 the yard (press = aim there; press a grave, then a spot = an imp drags
+-- it there; SHIFT + grave = aim at it), 15: FIRE (col 1), THE HAND (col 8), 16: SHIFT/MAP/PLAY
+local function by_cell_xy(c, r) return (c - 1) * 8 + 4, 8 + (r - 3) * 9.5 + 4 end   -- the whole screen, top to bottom
+local function by_xy_cell(x, y)
+  return util.clamp(math.floor(x / 8) + 1, 1, 8), util.clamp(3 + math.floor((y - 8) / 9.5), 3, 14)
+end
+
+local function boneyard_key(c, r, z)
+  if r == 16 and c == 1 then
+    if z == 1 then
+      gshift, gshift_used = true, false
+    else
+      gshift = false
+      if not gshift_used then gshift_armed = not gshift_armed end
+    end
+    return
+  end
+  if z == 0 then return end
+  wake()
+  if r <= 2 then
+    local b = c + (r - 1) * 8
+    if BY.has_bite(b) then BY.remove_bite(b) else BY.add(b) end
+  elseif r <= 14 then
+    local x, y = by_cell_xy(c, r)
+    local st = BY.stone_at(x, y, 4)
+    if BY.pick then
+      if st == BY.pick then BY.pick = nil; BY.aim_at(x, y)
+      else BY.move(BY.pick, x, y); BY.pick = nil end
+    elseif st and not shift_on() then
+      BY.pick = st
+      BY.say("WHERE TO?")
+    else
+      if shift_on() then use_shift() end
+      BY.aim_at(x, y)
+    end
+  elseif r == 15 then
+    if c == 1 then if BY.fire() then BY.say("FIRE!") else BY.say("NO SKULLS") end
+    elseif c == 8 then BY.call_hand() end
+  elseif r == 16 then
+    if c == 7 then to_map()
+    elseif c == 8 then toggle_play() end
+  end
+end
+
+-- ---------- grid: RACEWAY ----------
+-- kept to a minimum (SPIKE): rows 1-2 the bites, rows 3-14 the road (8 columns = the 8 lanes):
+-- only the skulls (dimmer as they wear) and the cars. Press a car = pick it; press a skull = take it
+-- away; press anywhere else on the road = drop a skull there. 16: SHIFT / MAP / PLAY
+local function rw_cell_xy(c, r) return RW.LANE_X[c], 7 + (r - 3) * 10 + 5 end
+local function rw_xy_cell(x, y)
+  return util.clamp(math.floor((x - 9) / 6) + 1, 1, 8), util.clamp(3 + math.floor((y - 7) / 10), 3, 14)
+end
+
+-- a car on the grid: always two keys (SPIKE), from just below its front
+local function rw_car_cell(cr)
+  local c, r = rw_xy_cell(cr.x, RW.car_y(cr) + 3)
+  return c, math.min(r, 13)
+end
+
+local function raceway_key(c, r, z)
+  if r == 16 and c == 1 then
+    if z == 1 then
+      gshift, gshift_used = true, false
+    else
+      gshift = false
+      if not gshift_used then gshift_armed = not gshift_armed end
+    end
+    return
+  end
+  if z == 0 then return end
+  wake()
+  if r <= 2 then
+    local b = c + (r - 1) * 8
+    if RW.has_bite(b) then RW.remove_bite(b) else RW.add(b) end
+  elseif r <= 14 then
+    local x, y = rw_cell_xy(c, r)
+    local car
+    for i, cr in ipairs(RW.CARS) do
+      local cc, r0 = rw_car_cell(cr)
+      if cc == c and (r == r0 or r == r0 + 1) then car = i end
+    end
+    if car then RW.pick(car) return end
+    local sk = RW.skull_at(x, y, 4)
+    if sk then RW.remove(sk); RW.say("BEGONE") return end
+    local b
+    for _ = 1, 32 do b = math.random(S.N) if not RW.has_bite(b) then break end end
+    RW.add(b, c, RW.w_at(y))
+  elseif r == 16 then
+    if c == 7 then to_map()
+    elseif c == 8 then toggle_play() end
+  end
+end
+
+-- ---------- grid: DUNGEON ----------
+-- kept clean (SPIKE): rows 1-2 the bites (lit while a creature in the room carries it), rows 3-14 the room,
+-- dark but for a flash where something lands: press = drop the picked creature there (it falls to the floor
+-- below); SHIFT + press = clear the creatures there. 15: keys 1-5 pick the creature (rat, bat, spider, slime,
+-- zombie). 16: SHIFT / MAP / PLAY
+local function dg_cell_xy(c, r) return (c - 1) * 8 + 4, 7 + (r - 3) * 10 + 5 end
+
+local function dungeon_key(c, r, z)
+  if r == 16 and c == 1 then
+    if z == 1 then
+      gshift, gshift_used = true, false
+    else
+      gshift = false
+      if not gshift_used then gshift_armed = not gshift_armed end
+    end
+    return
+  end
+  if z == 0 then return end
+  wake()
+  if r <= 2 then
+    local b = c + (r - 1) * 8
+    if DG.has_bite(b) then DG.remove_bite(b) else DG.add(b) end
+  elseif r <= 14 then
+    local x, y = dg_cell_xy(c, r)
+    if shift_on() then
+      use_shift()
+      DG.clear_at(x, y)
+    elseif DG.drop(DG.KINDS[DG.pick], x, y) then
+      DG.drops[#DG.drops + 1] = { c = c, r = r, t = 6 }
+    end
+  elseif r == 15 then
+    if c <= #DG.KINDS then DG.pick = c end
+  elseif r == 16 then
+    if c == 7 then to_map()
+    elseif c == 8 then toggle_play() end
+  end
+end
+
+-- ---------- grid: DATA PIT ----------
+-- rows 1-12 show the last 12 steps' bits (8 columns = 8 bits, bit 7 on the left), the step now bright at the
+-- bottom. 14: hold a key = that bit forced ON; 15: hold = forced OFF; SHIFT + press latches either.
+-- 16: SHIFT / MAP / PLAY
+local function datapit_key(c, r, z)
+  if r == 16 and c == 1 then
+    if z == 1 then
+      gshift, gshift_used = true, false
+    else
+      gshift = false
+      if not gshift_used then gshift_armed = not gshift_armed end
+    end
+    return
+  end
+  if r == 14 or r == 15 then
+    local kind = (r == 14) and "on" or "off"
+    if z == 1 then
+      wake()
+      if shift_on() then
+        DP.toggle_latch(kind, c)
+        use_shift()
+      else
+        DP.hold(kind, c, true)
+      end
+    else
+      DP.hold(kind, c, false)
+    end
+    return
+  end
+  if z == 0 then return end
+  wake()
+  if r == 16 then
+    if c == 7 then to_map()
+    elseif c == 8 then toggle_play() end
+  end
+end
+
 -- ---------- grid: FACTORY ----------
 -- rows 3-10: the factory. 3 = the horn (col 1) and the boss (col 8); 4, 6, 8, 10 = the
 -- four belts (slots in the direction they run, the monster at the end); 5, 7, 9 = the
@@ -769,11 +1154,24 @@ local function factory_key(c, r, z)
   end
 end
 
+local MAP_DOWN, MAP_UP = 15, 2        -- the dim rows where the arrows are: down to the Dead Lands, back up to the caves
 local function map_key(c, r, z)
   if z == 0 then return end
   wake()
+  local page = M.page()
+  -- v1.1: the arrows: "more below" on the caves, "back up" in the Dead Lands
+  -- (SPIKE: the whole row, from anywhere on the map; the imp walks all the way without stopping)
+  if page == 1 and r == MAP_DOWN then M.select(M.first_on(2)) return end
+  if page == 2 and r == MAP_UP then M.select(M.last_on(1)) return end
+  -- v1.2 cleanup (SPIKE): row 16, the two middle keys jump to map page 1 (the caves) / 2 (the Dead Lands),
+  -- straight there (the imp doesn't walk it)
+  if r == 16 then
+    if c == 4 and page == 2 then M.jump(M.last_on(1)) end
+    if c == 5 and page == 1 then M.jump(M.first_on(2)) end
+    return
+  end
   for i, pl in ipairs(M.PLACES) do
-    if c >= pl.gc[1] and c <= pl.gc[2] and r >= pl.gr[1] and r <= pl.gr[2] then
+    if pl.page == page and c >= pl.gc[1] and c <= pl.gc[2] and r >= pl.gr[1] and r <= pl.gr[2] then
       if M.sel == i and not M.walking() then enter_selected() else M.select(i) end
       return
     end
@@ -790,6 +1188,10 @@ g.key = function(x, y, z)
   elseif scene == "harp" then harp_key(c, r, z)
   elseif scene == "pachinko" then pachinko_key(c, r, z)
   elseif scene == "factory" then factory_key(c, r, z)
+  elseif scene == "boneyard" then boneyard_key(c, r, z)
+  elseif scene == "raceway" then raceway_key(c, r, z)
+  elseif scene == "dungeon" then dungeon_key(c, r, z)
+  elseif scene == "datapit" then datapit_key(c, r, z)
   else map_key(c, r, z) end
 end
 
@@ -1036,18 +1438,124 @@ local function grid_redraw_factory()
   gset(8, 16, FA.running and 12 or 4)
 end
 
+local function grid_redraw_boneyard()
+  for b = 1, S.N do
+    local c, r = (b - 1) % 8 + 1, (b - 1) // 8 + 1
+    local v = 2 + math.floor((S.heights[b] or 0) * 2)
+    if BY.has_bite(b) then v = 8 end
+    if (BY.bite_flash[b] or 0) > 0 then v = 15 end
+    gset(c, r, v)
+  end
+  local blink = (frame // 8) % 2 == 0
+  local function at(x, y, v)
+    local c, r = by_xy_cell(x, y)
+    local row = gl[r]
+    if not (row and row[c] and row[c] >= v) then gset(c, r, v) end
+  end
+  -- v1.2 cleanup (SPIKE): the grid shows only the bites and the graves. nothing that moves (cannon, skulls,
+  -- undead, the hand, the imp, the aim marker): too confusing with all the action. A picked grave is lit full.
+  for _, st in ipairs(BY.STONES) do
+    local v = (st.flash > 0) and 8 or 4
+    if BY.pick == st then v = 15 end
+    at(st.x + st.dx + st.w / 2, st.yb - st.h / 2, v)
+  end
+  local h = BY.hand
+  gset(1, 15, BY.recoil > 0 and 15 or 5)
+  gset(8, 15, (h.state == "down") and 3 or (blink and 12 or 6))
+  gset(1, 16, gshift and 15 or (gshift_armed and (blink and 15 or 4) or 4))
+  gset(7, 16, 5)
+  gset(8, 16, BY.running and 12 or 4)
+end
+
+local function grid_redraw_raceway()
+  for b = 1, S.N do
+    local c, r = (b - 1) % 8 + 1, (b - 1) // 8 + 1
+    local v = 2 + math.floor((S.heights[b] or 0) * 2)
+    if RW.has_bite(b) then v = 8 end
+    if (RW.bite_flash[b] or 0) > 0 then v = 15 end
+    gset(c, r, v)
+  end
+  local blink = (frame // 8) % 2 == 0
+  -- skulls stay dim till they're gone (SPIKE: bright skulls got mixed up with the cars)
+  for _, sk in ipairs(RW.skulls) do
+    if not sk.dust then
+      local v = 4
+      RW.skull_rows(sk, 5, function(y)
+        if y >= 7 and y <= 127 then local _, r = rw_xy_cell(0, y); gset(sk.lane, r, v) end
+      end)
+    end
+  end
+  for i, cr in ipairs(RW.CARS) do                        -- a car: two keys, front and back
+    local v = 12
+    if i == RW.sel and RW.sel_t > 0 then v = blink and 15 or 8 end
+    local c, r0 = rw_car_cell(cr)
+    gset(c, r0, v); gset(c, r0 + 1, v)
+  end
+  gset(1, 16, gshift and 15 or (gshift_armed and (blink and 15 or 4) or 4))
+  gset(7, 16, 5)
+  gset(8, 16, RW.running and 12 or 4)
+end
+
+local function grid_redraw_dungeon()
+  for b = 1, S.N do
+    local c, r = (b - 1) % 8 + 1, (b - 1) // 8 + 1
+    local v = 2 + math.floor((S.heights[b] or 0) * 2)
+    if DG.has_bite(b) then v = 8 end
+    if (DG.bite_flash[b] or 0) > 0 then v = 15 end
+    gset(c, r, v)
+  end
+  local blink = (frame // 8) % 2 == 0
+  for _, d in ipairs(DG.drops) do gset(d.c, d.r, 12) end
+  for i = 1, #DG.KINDS do gset(i, 15, (i == DG.pick) and 12 or 4) end
+  gset(1, 16, gshift and 15 or (gshift_armed and (blink and 15 or 4) or 4))
+  gset(7, 16, 5)
+  gset(8, 16, DG.running and 12 or 4)
+end
+
+local function grid_redraw_datapit()
+  for k = 0, 11 do
+    local t = DP.t - k
+    local v = (t >= 1 and k < 25) and DP.slots[t % 25]      -- (what really played, fallback and all)
+    if v then
+      local r = 12 - k
+      for b = 0, 7 do
+        local on = ((v >> (7 - b)) & 1) == 1
+        gset(b + 1, r, on and ((k == 0) and 15 or 6) or ((k == 0) and 2 or 0))
+      end
+    end
+  end
+  -- 14 / 15: forced ON / OFF (held bright, latched a little less, else a faint guide)
+  for c = 1, 8 do
+    for r, kind in pairs({ [14] = "on", [15] = "off" }) do
+      local lv = DP.held[kind][c] and 15 or (DP.latch[kind][c] and 10 or ((r == 14) and 3 or 1))
+      gset(c, r, lv)
+    end
+  end
+  local blink = (frame // 8) % 2 == 0
+  gset(1, 16, gshift and 15 or (gshift_armed and (blink and 15 or 4) or 4))
+  gset(7, 16, 5)
+  gset(8, 16, DP.running and 12 or 4)
+end
+
 local function grid_redraw_map()
-  for _, pt in ipairs(M.PATH) do
-    gset(math.floor(pt[1] / 8) + 1, math.floor(pt[2] / 8) + 1, 1)
+  local page = M.page()
+  for c = 1, 8 do gset(c, (page == 1) and MAP_DOWN or MAP_UP, 3) end
+  for _, pt in ipairs(M.path_in(page)) do
+    local r = math.floor(pt[2] / 8) + 1
+    if r ~= ((page == 1) and MAP_DOWN or MAP_UP) then gset(math.floor(pt[1] / 8) + 1, r, 1) end
   end
   local blink = (frame // 8) % 2 == 0
   for i, pl in ipairs(M.PLACES) do
+    if pl.page ~= page then goto next end
     local v = pl.open and 8 or (pl.reveal >= 1 and 5 or 3)
     if i == M.sel and blink then v = v + 4 end
     for c = pl.gc[1], pl.gc[2] do for r = pl.gr[1], pl.gr[2] do gset(c, r, v) end end
+    ::next::
   end
   local c, r = M.imp_cell()
   gset(c, r, 15)
+  gset(4, 16, (page == 1) and 15 or 4)                -- the page keys: the page you're on is lit bright
+  gset(5, 16, (page == 2) and 15 or 4)
 end
 
 local function grid_redraw()
@@ -1058,6 +1566,10 @@ local function grid_redraw()
     elseif scene == "harp" then grid_redraw_harp()
     elseif scene == "pachinko" then grid_redraw_pachinko()
     elseif scene == "factory" then grid_redraw_factory()
+    elseif scene == "boneyard" then grid_redraw_boneyard()
+    elseif scene == "raceway" then grid_redraw_raceway()
+    elseif scene == "dungeon" then grid_redraw_dungeon()
+    elseif scene == "datapit" then grid_redraw_datapit()
     else grid_redraw_map() end
   end
   g:all(0)
@@ -1107,6 +1619,75 @@ ar.delta = function(n, d)
     return
   end
   local s = d * 0.1 * arc_sens()
+  if scene == "datapit" then
+    if arc_page2() then
+      if n == 1 or n == 2 then
+        local st = arc_steps(n, d, 40)
+        if st ~= 0 then DP.set_num(n, st) end
+      elseif n == 3 then pdelta("pdm_verb", s)
+      else pdelta("dp_width", s) end
+    else
+      if n == 3 then pdelta("dp_busy", s)
+      elseif n == 4 then pdelta("dp_fx", s)
+      else
+        local st = arc_steps(n, d, 60)
+        if st ~= 0 then pdelta((n == 1) and "dp_formula" or "dp_div", st) end
+      end
+    end
+    return
+  end
+  if scene == "dungeon" then
+    if arc_page2() then
+      if n == 1 then pdelta("dg_treasure", s)
+      elseif n == 2 then pdelta("dg_big", s)
+      elseif n == 3 then pdelta("pdm_verb", s)
+      else
+        local st = arc_steps(n, d, 60)
+        if st ~= 0 then pdelta("dg_size", st) end
+      end
+    else
+      pdelta(({ "dg_speed", "dg_crowd", "dg_danger", "dg_fx" })[n], s)
+    end
+    return
+  end
+  if scene == "raceway" then
+    if arc_page2() then
+      if n == 2 then pdelta("rw_steer", s)
+      elseif n == 3 then pdelta("pdm_verb", s)
+      else
+        local st = arc_steps(n, d, 60)
+        -- round 5 (SPIKE): ring 1 = skull repeat (lap length was here and on ring 4 too)
+        if st ~= 0 then pdelta((n == 1) and "rw_repeat" or "rw_skulls", st) end
+      end
+    elseif n <= 3 then                                -- rings 1-3: one car each, turn = nudge it
+      if RW.sel ~= n then RW.sel = n end
+      RW.nudge(d * 0.05 * arc_sens())
+    elseif params:get("rw_mode") == 2 then
+      local st = arc_steps(n, d, 60)
+      if st ~= 0 then pdelta("rw_lap", st) end
+    else
+      pdelta("rw_speed", s)
+    end
+    return
+  end
+  if scene == "boneyard" then
+    if arc_page2() then
+      if n == 2 then pdelta("by_respawn", s * 10)
+      elseif n == 3 then pdelta("pdm_verb", s)
+      else
+        local st = arc_steps(n, d, 60)
+        if st ~= 0 then pdelta((n == 1) and "by_crush" or "by_skulls", st) end
+      end
+    else
+      if n == 1 and params:get("by_mode") == 2 then
+        local st = arc_steps(n, d, 60)
+        if st ~= 0 then pdelta("by_div", st) end
+      else
+        pdelta(({ "by_rate", "by_aim_y", "by_aim_x", "by_spread" })[n], s)
+      end
+    end
+    return
+  end
   if scene == "factory" then
     if arc_page2() then
       if n == 3 then pdelta("pdm_verb", s)
@@ -1175,6 +1756,112 @@ local function arc_redraw()
     for i = 1, #M.PLACES do
       local deg = (i - 1) * 360 / #M.PLACES
       ar:led(1, led_at(deg), i == M.sel and 15 or (M.PLACES[i].open and 6 or 2))
+    end
+    ar:refresh()
+    return
+  end
+  if scene == "datapit" then
+    if arc_page2() then
+      for n = 1, 2 do
+        local F = DP.FORMULAS[params:get("dp_formula")]
+        local v = DP.num(n)
+        if v then ring_fill(n, (v - F.lo[n]) / math.max(1, F.hi[n] - F.lo[n]), 5) end
+      end
+      ring_fill(3, params:get("pdm_verb"), 5)
+      ring_fill(4, params:get("dp_width"), 5)
+    else
+      local f = params:get("dp_formula")
+      for i = 1, #DP.FORMULAS do ar:led(1, led_at((i - 1) * 360 / #DP.FORMULAS), (i == f) and 15 or 3) end
+      local dv = params:get("dp_div")
+      for i = 1, #DP.DIVS do ar:led(2, led_at((i - 1) * 360 / #DP.DIVS), (i == dv) and 15 or 3) end
+      ring_fill(3, params:get("dp_busy"), 5)
+      ring_fill(4, params:get("dp_fx"), 5)
+    end
+    ar:refresh()
+    return
+  end
+  if scene == "dungeon" then
+    if arc_page2() then
+      ring_fill(1, params:get("dg_treasure"), 5)
+      ring_fill(2, params:get("dg_big"), 5)
+      ring_fill(3, params:get("pdm_verb"), 5)
+      local sz = params:get("dg_size")
+      for i = 1, #DG.SIZES do ar:led(4, led_at((i - 1) * 360 / #DG.SIZES), (i == sz) and 15 or 3) end
+    else
+      ring_fill(1, params:get("dg_speed"), 5)
+      ring_fill(2, params:get("dg_crowd"), 5)
+      ring_fill(3, params:get("dg_danger"), 5)
+      ring_fill(4, params:get("dg_fx"), 5)
+      -- ring 1: a bright mark for the imp's energy
+      local e = DG.imp and DG.imp.energy or 0
+      for i = 1, DG.max_energy() do ar:led(1, led_at(180 + (i - 3) * 12), (i <= e) and 15 or 1) end
+    end
+    ar:refresh()
+    return
+  end
+  if scene == "raceway" then
+    if arc_page2() then
+      local rp = params:get("rw_repeat")
+      for i = 1, #RW.REPEATS do ar:led(1, led_at((i - 1) * 360 / #RW.REPEATS), (i == rp) and 15 or 3) end
+      ring_fill(2, params:get("rw_steer"), 5)
+      ring_fill(3, params:get("pdm_verb"), 5)
+      local mx, cnt = params:get("rw_skulls"), RW.count()
+      for i = 1, 16 do
+        local v = (i <= cnt) and 12 or ((i <= mx) and 3 or 0)
+        if v > 0 then ar:led(4, led_at((i - 1) * 360 / 16), v) end
+      end
+    else
+      -- 1-3: each car, a pointer where it is across the road (brighter for the picked one), flashing on a crunch
+      for i = 1, 3 do
+        local cr = RW.CARS[i]
+        local f = util.clamp((cr.x - 9) / 46, 0, 1)
+        local hi = (i == RW.sel) and 15 or 9
+        if cr.kick > 0 then hi = 15 end
+        for k = -2, 2 do ar:led(i, led_at(f * 300 + k * 6), (k == 0) and hi or ((i == RW.sel) and 5 or 2)) end
+      end
+      if params:get("rw_mode") == 2 then              -- 4: where we are in the lap
+        local L = RW.lap_px()
+        local bars = params:get("rw_lap")
+        for i = 1, bars do ar:led(4, led_at((i - 1) * 360 / bars), 4) end
+        ar:led(4, led_at((RW.dist % L) / L * 359), 15)
+      else
+        ring_fill(4, params:get("rw_speed"), 5)
+      end
+    end
+    ar:refresh()
+    return
+  end
+  if scene == "boneyard" then
+    if arc_page2() then
+      -- 1: crush time (1 beat - 4 bars), the crush creeping round while the hand has a skull
+      local cb = params:get("by_crush")
+      for i = 1, #BY.CRUSH do ar:led(1, led_at((i - 1) * 360 / #BY.CRUSH), (i == cb) and 15 or 3) end
+      local h = BY.hand
+      if h.state == "crush" then ar:led(1, led_at(util.clamp(h.t / math.max(0.1, h.dur), 0, 1) * 359), 10) end
+      ring_fill(2, (params:get("by_respawn") - 2) / 28, 5)
+      ring_fill(3, params:get("pdm_verb"), 5)
+      local mx, cnt = params:get("by_skulls"), BY.count()
+      for i = 1, 16 do
+        local v = (i <= cnt) and 12 or ((i <= mx) and 3 or 0)
+        if v > 0 then ar:led(4, led_at((i - 1) * 360 / 16), v) end
+      end
+    else
+      if params:get("by_mode") == 2 then
+        local dv = params:get("by_div")
+        for i = 1, #BY.DIVS do
+          ar:led(1, led_at((i - 1) * 360 / #BY.DIVS), (i == dv) and ((BY.recoil > 0) and 15 or 12) or 3)
+        end
+      else
+        ring_fill(1, params:get("by_rate"), 3)
+        ar:led(1, led_at(util.clamp(BY.fire_t / BY.fire_secs(), 0, 1) * 359), 13)
+      end
+      -- aims: pointers
+      local ay, ax = params:get("by_aim_y"), params:get("by_aim_x")
+      for k = -2, 2 do
+        ar:led(2, led_at(ay * 300 + k * 6), (k == 0) and 15 or 5)
+        ar:led(3, led_at(ax * 300 + k * 6), (k == 0) and 15 or 5)
+      end
+      ring_fill(4, params:get("by_spread"), 5)
     end
     ar:refresh()
     return
@@ -1311,6 +1998,9 @@ local function arc_redraw()
 end
 
 -- ---------- params ----------
+-- v1.1 (SPIKE: one long list was tedious): what every place shares is on the first page, then a sub page
+-- for each place, then SETUP. add_group's number = how many params follow in that sub page: keep it right
+-- when adding one (_dev/test_params.lua checks)
 local function setup_params()
   params:add_separator("pandemonoizium", "pandemoNOIZium")
 
@@ -1335,12 +2025,24 @@ local function setup_params()
   params:add_number("bite_max", "max bite length (ms)", 20, 2000, 500)
   params:set_action("bite_max", function() S.build() end)
 
-  params:add_separator("pdm_tower", "tower")
+  params:add_separator("pdm_sound", "sound")
+  params:add_control("out_level", "output level", controlspec.new(0, 1, "lin", 0.01, 0.8, ""), pct)
+  params:set_action("out_level", function(v) engine.amp(v) end)
+  params:add_control("bite_level", "bite level", controlspec.new(0, 1, "lin", 0.01, 0.8, ""), pct)
+  params:add_control("click_level", "bounce clicks", controlspec.new(0, 1, "lin", 0.01, 0.5, ""), pct)
+  params:add_control("pdm_verb", "reverb", controlspec.new(0, 1, "lin", 0.01, 0.2, ""), pct)
+  params:set_action("pdm_verb", function(v) engine.verb(v) end)
+  params:add_control("pdm_room", "reverb room", controlspec.new(0, 1, "lin", 0.01, 0.6, ""), pct)
+  params:set_action("pdm_room", function(v) engine.room(v) end)
+  params:add_option("reborn", "reborn skulls", { "new bite", "same bite" }, 1)
+
+  params:add_separator("pdm_places", "places")
+
+  params:add_group("pdm_tower", "TOWER", 11)
   params:add_number("max_skulls", "max skulls", 1, 16, 6)
   params:set_action("max_skulls", function() if scene == "tower" then T.trim() end end)
   params:add_option("when_full", "when full", { "do nothing", "drop the oldest" }, 1)
   params:add_number("start_skulls", "skulls at start", 0, 16, 3)
-  params:add_option("reborn", "reborn skulls", { "new bite", "same bite" }, 1)
   params:add_option("catch_speed", "catch speed", CATCH, 5)
   params:add_control("throw", "throw height", controlspec.new(0, 1, "lin", 0.01, 0.4, ""), pct)
   params:add_control("clumsy", "clumsiness", controlspec.new(0, 1, "lin", 0.005, T.clumsy_knob(0.15), ""),
@@ -1350,8 +2052,9 @@ local function setup_params()
   params:add_control("mangle", "mangle", controlspec.new(0, 1, "lin", 0.01, 0.7, ""), pct)
   params:add_control("burn_rate", "burn time", controlspec.new(0, 1, "lin", 0.01, 0.5, ""),
     function(p) return string.format("%.1f s", burn_secs(p:get())) end)
+  params:add_control("burn_level", "burn level", controlspec.new(0, 1, "lin", 0.01, 0.5, ""), pct)
 
-  params:add_separator("pdm_harp", "harp")
+  params:add_group("pdm_harp", "HARP", 11)
   params:add_number("harp_skulls", "max skulls", 1, 16, 5)
   params:set_action("harp_skulls", function() if scene == "harp" then HP.trim() end end)
   params:add_number("harp_start", "skulls at start", 0, 16, 3)
@@ -1366,7 +2069,7 @@ local function setup_params()
   params:add_control("harp_twang", "knife twang", controlspec.new(0, 1, "lin", 0.01, 0.65, ""), pct)
   params:add_control("harp_guard", "flicker guard", controlspec.new(0, 1, "lin", 0.01, 0.35, ""), pct)
 
-  params:add_separator("pdm_pachinko", "pachinko")
+  params:add_group("pdm_pachinko", "PACHINKO", 13)
   params:add_number("pk_skulls", "max skulls", 1, 16, 6)
   params:set_action("pk_skulls", function() if scene == "pachinko" then PK.trim() end end)
   params:add_number("pk_start", "skulls at start", 0, 16, 3)
@@ -1383,7 +2086,7 @@ local function setup_params()
   params:add_control("pk_maw_fx", "maw savagery", controlspec.new(0, 1, "lin", 0.01, 0.8, ""), pct)
   params:add_control("pk_buer_long", "buer long rides", controlspec.new(0, 1, "lin", 0.01, 0.25, ""), pct)
 
-  params:add_separator("pdm_factory", "factory")
+  params:add_group("pdm_factory", "FACTORY", 13)
   params:add_number("fac_skulls", "max skulls", 1, 16, 6)
   params:set_action("fac_skulls", function() if scene == "factory" then FA.trim() end end)
   params:add_number("fac_start", "skulls at start", 0, 16, 3)
@@ -1399,26 +2102,80 @@ local function setup_params()
   params:add_control("fac_smear", "grind smear", controlspec.new(0, 1, "lin", 0.01, 0.6, ""), pct)
   params:add_control("fac_regurg", "spit back up", controlspec.new(0, 1, "lin", 0.01, 0.75, ""), pct)
 
-  params:add_separator("pdm_sound", "sound")
-  params:add_control("bite_level", "bite level", controlspec.new(0, 1, "lin", 0.01, 0.8, ""), pct)
-  params:add_control("click_level", "bounce clicks", controlspec.new(0, 1, "lin", 0.01, 0.5, ""), pct)
-  params:add_control("burn_level", "burn level", controlspec.new(0, 1, "lin", 0.01, 0.5, ""), pct)
-  params:add_control("pdm_verb", "reverb", controlspec.new(0, 1, "lin", 0.01, 0.2, ""), pct)
-  params:set_action("pdm_verb", function(v) engine.verb(v) end)
-  params:add_control("pdm_room", "reverb room", controlspec.new(0, 1, "lin", 0.01, 0.6, ""), pct)
-  params:set_action("pdm_room", function(v) engine.room(v) end)
-  params:add_number("voices", "voices", 8, 48, 24)
-  params:set_action("voices", function(v) engine.maxVoices(v) end)
-  params:add_control("out_level", "output level", controlspec.new(0, 1, "lin", 0.01, 0.8, ""), pct)
-  params:set_action("out_level", function(v) engine.amp(v) end)
+  params:add_group("pdm_boneyard", "BONEYARD", 15)
+  params:add_number("by_skulls", "max skulls", 1, 16, 8)
+  params:set_action("by_skulls", function() if scene == "boneyard" then BY.trim() end end)
+  params:add_number("by_start", "skulls at start", 0, 16, 4)
+  params:add_option("by_mode", "cannon fires", { "free", "on the clock" }, 1)
+  params:add_control("by_rate", "fire rate", controlspec.new(0, 1, "lin", 0.01, 0.4, ""),
+    function() return string.format("every %.2f s", BY.fire_secs()) end)
+  params:add_option("by_div", "fire division", BY.DIVS, 3)
+  params:add_control("by_aim_x", "aim left/right", controlspec.new(0, 1, "lin", 0.01, 0.55, ""), pct)
+  params:add_control("by_aim_y", "aim far/near", controlspec.new(0, 1, "lin", 0.01, 0.7, ""), pct)
+  params:add_control("by_spread", "spread", controlspec.new(0, 1, "lin", 0.01, 0.3, ""), pct)
+  params:add_control("by_bounce", "bounce", controlspec.new(0, 1, "lin", 0.01, 0.35, ""), pct)
+  params:add_option("by_sound", "sound", { "ringing", "sample + effects" }, 1)
+  params:add_option("by_crush", "crush time", BY.CRUSH, 2)
+  params:add_option("by_keep", "fire while crushing", { "off", "on" }, 1)   -- v1.1 (SPIKE): off, the hand stops everything
+  params:add_option("by_stutter", "quake", { "off", "on" }, 2)         -- off = no shaking, no stutter
+  params:set_action("by_stutter", function(v) if v == 1 then BY.quake_stop() end end)
+  params:add_option("by_hand", "the hand", BY_HAND, 3)
+  params:add_control("by_respawn", "undead respawn", controlspec.new(2, 30, "lin", 0.5, 8, "s"))
 
-  params:add_separator("pdm_places", "places")
+  params:add_group("pdm_raceway", "RACEWAY", 12)
+  params:add_number("rw_skulls", "max skulls", 1, 16, 8)
+  params:set_action("rw_skulls", function() if scene == "raceway" then RW.trim() end end)
+  params:add_number("rw_start", "skulls at start", 0, 16, 4)
+  params:add_option("rw_mode", "road runs", { "free", "on the clock" }, 2)
+  params:set_action("rw_mode", function() RW.rebase() end)
+  params:add_control("rw_speed", "road speed", controlspec.new(0, 1, "lin", 0.01, 0.4, ""),
+    function() return string.format("%d px/s", math.floor(RW.speed_px() + 0.5)) end)
+  params:add_number("rw_lap", "lap length (bars)", 1, 16, 4)
+  local lap_was = 4
+  params:set_action("rw_lap", function(v)
+    if v ~= lap_was then RW.relap(lap_was, v); lap_was = v; RW.rebase() end
+  end)
+  params:add_option("rw_repeat", "skull repeat", RW.REPEATS, 2)
+  params:set_action("rw_repeat", function() RW.rerepeat(); RW.rebase() end)
+  params:add_number("rw_life", "skull life (crunches)", 1, 8, 4)
+  params:add_option("rw_feed", "new skulls", { "you feed them", "imps toss them in" }, 2)   -- round 6 (SPIKE): imps by default
+  params:add_control("rw_steer", "imp steering", controlspec.new(0, 1, "lin", 0.01, 0.5, ""), pct)
+  params:add_control("rw_aggro", "aggression", controlspec.new(0, 1, "lin", 0.01, 0.3, ""), pct)
+  params:add_control("rw_obst", "obstacles", controlspec.new(0, 1, "lin", 0.01, 0.4, ""), pct)
+  params:add_control("rw_width", "stereo width", controlspec.new(0, 1, "lin", 0.01, 1, ""), pct)
+
+  params:add_group("pdm_dungeon", "DUNGEON", 10)
+  params:add_control("dg_speed", "imp speed", controlspec.new(0, 1, "lin", 0.01, 0.4, ""), pct)   -- % like the screen (SPIKE)
+  params:add_control("dg_crowd", "creatures", controlspec.new(0, 1, "lin", 0.01, 0.5, ""), pct)
+  params:add_control("dg_danger", "danger", controlspec.new(0, 1, "lin", 0.01, 0.4, ""), pct)
+  params:add_control("dg_treasure", "treasure", controlspec.new(0, 1, "lin", 0.01, 0.5, ""), pct)
+  params:add_control("dg_big", "big creatures", controlspec.new(0, 1, "lin", 0.01, 0.3, ""), pct)
+  params:add_option("dg_size", "dungeon size", DG.SIZE_NAMES, 2)
+  params:add_option("dg_respawn", "respawn", DG.RESPAWN, 1)    -- SPIKE: the last fire bowl he passed by default
+  params:add_control("dg_fx", "effects", controlspec.new(0, 1, "lin", 0.01, 0.6, ""), pct)
+  params:add_control("dg_width", "stereo width", controlspec.new(0, 1, "lin", 0.01, 1, ""), pct)
+  params:add_trigger("dg_new", "build a new dungeon")
+  params:set_action("dg_new", function() if scene == "dungeon" then DG.new_dungeon() end end)
+
+  params:add_group("pdm_datapit", "DATA PIT", 7)
+  params:add_option("dp_formula", "formula", DP.FORMULA_NAMES, 1)
+  params:add_option("dp_div", "step", DP.DIVS, 5)
+  params:add_control("dp_busy", "imp busyness", controlspec.new(0, 1, "lin", 0.01, 0.5, ""), pct)
+  params:add_control("dp_fx", "effects", controlspec.new(0, 1, "lin", 0.01, 0.5, ""), pct)   -- (round 2)
+  params:add_control("dp_width", "stereo width", controlspec.new(0, 1, "lin", 0.01, 1, ""), pct)
+  params:add_trigger("dp_reboot", "reboot (t back to 0)")
+  params:set_action("dp_reboot", function() if scene == "datapit" then DP.reboot() end end)
+  params:add_trigger("dp_renum", "formula numbers back")
+  params:set_action("dp_renum", function() if scene == "datapit" then DP.remove_one() end end)
+
+  params:add_group("pdm_setup", "SETUP", 8)
+  params:add_option("start_at", "start at", { "the map", "tower", "harp", "pachinko", "factory", "boneyard", "raceway",
+    "dungeon", "data pit" }, 1)
   params:add_control("fade_time", "fade time", controlspec.new(0.1, 10, "lin", 0.1, 3, "s"))
   params:add_control("rumble", "underworld rumble", controlspec.new(0, 1, "lin", 0.01, 0.35, ""), pct)
   params:set_action("rumble", function(v) if scene == "map" then engine.rumble(v) end end)
-  params:add_option("start_at", "start at", { "the map", "tower", "harp", "pachinko", "factory" }, 1)
-
-  params:add_separator("pdm_ctl", "controllers")
+  params:add_number("voices", "voices", 8, 48, 24)
+  params:set_action("voices", function(v) engine.maxVoices(v) end)
   params:add_option("grid_orient", "grid", GRID_ORIENT, 1)
   params:add_option("arc_orient", "arc rotation", ARC_ORIENT, 1)
   params:add_option("arc_speed", "arc speed", ARC_SENS, 3)
@@ -1435,6 +2192,21 @@ local function begin()
     enter_pachinko()
   elseif params:get("start_at") == 5 then
     enter_factory()
+  elseif params:get("start_at") == 6 then
+    M.select(M.first_on(2)); M.s = M.PLACES[M.sel].s
+    enter_boneyard()
+  elseif params:get("start_at") == 7 then
+    for i, pl in ipairs(M.PLACES) do if pl.scene == "raceway" then M.select(i) end end
+    M.s = M.PLACES[M.sel].s
+    enter_raceway()
+  elseif params:get("start_at") == 8 then
+    for i, pl in ipairs(M.PLACES) do if pl.scene == "dungeon" then M.select(i) end end
+    M.s = M.PLACES[M.sel].s
+    enter_dungeon()
+  elseif params:get("start_at") == 9 then
+    for i, pl in ipairs(M.PLACES) do if pl.scene == "datapit" then M.select(i) end end
+    M.s = M.PLACES[M.sel].s
+    enter_datapit()
   else
     scene = "map"
     engine.place(0, 0.05)
@@ -1444,7 +2216,9 @@ end
 
 local function draw_scene()
   if scene == "tower" then T.draw() elseif scene == "harp" then HP.draw()
-  elseif scene == "pachinko" then PK.draw() elseif scene == "factory" then FA.draw() else M.draw() end
+  elseif scene == "pachinko" then PK.draw() elseif scene == "factory" then FA.draw()
+  elseif scene == "boneyard" then BY.draw() elseif scene == "raceway" then RW.draw()
+  elseif scene == "dungeon" then DG.draw() elseif scene == "datapit" then DP.draw() else M.draw() end
   FB.flush()
 end
 
@@ -1477,6 +2251,9 @@ function init()
 
   clock.run(step_loop)
   clock.run(belt_loop)
+  clock.run(cannon_loop)
+  clock.run(race_loop)
+  clock.run(pit_loop)
   main_metro = metro.init(function()
     if not alive then return end
     -- v0.1.2: if the norns fell behind, ticks pile up and then arrive all at once.
@@ -1487,7 +2264,9 @@ function init()
     last_tick = now
     frame = frame + 1
     if scene == "tower" then T.tick(1 / FPS) elseif scene == "harp" then HP.tick(1 / FPS)
-    elseif scene == "pachinko" then PK.tick(1 / FPS) elseif scene == "factory" then FA.tick(1 / FPS) else M.tick() end
+    elseif scene == "pachinko" then PK.tick(1 / FPS) elseif scene == "factory" then FA.tick(1 / FPS)
+    elseif scene == "boneyard" then BY.tick(1 / FPS) elseif scene == "raceway" then RW.tick(1 / FPS)
+    elseif scene == "dungeon" then DG.tick(1 / FPS) elseif scene == "datapit" then DP.tick(1 / FPS) else M.tick() end
     if pit_down and frame - pit_down >= PIT_HOLD then
       pit_down = nil
       if scene == "harp" then HP.feed()
