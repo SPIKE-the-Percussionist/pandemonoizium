@@ -1,5 +1,5 @@
 -- pandemoNOIZium
--- v2.0
+-- v2.0.1
 -- SPIKE the Percussionist
 -- manipulate.net
 --
@@ -104,7 +104,7 @@ DG.init(FB, S)
 DP.init(FB, S)
 M.init(FB)
 
-local VERSION = "2.0.0"
+local VERSION = "2.0.1"
 local FPS = 30
 local scene = "map"
 local k1 = false
@@ -2276,7 +2276,10 @@ function init()
     -- don't draw while the startup screen is up or the screen is asleep.
     -- v0.1.1: call the global redraw(), never draw_scene() directly: while the
     -- norns menu is open, norns swaps redraw() for its own, so the menu stays up.
+    -- v2.0.1: norns' low-battery mode also swaps screen.update (to draw its LOW BATTERY box):
+    -- that is not asleep, so keep drawing and the warning shows. Only the screensaver counts.
     local asleep = screen.update_default and screen.update ~= screen.update_default
+      and screen.update ~= screen.update_low_battery
     if not SPL.active and not asleep then redraw() end
     if frame % 2 == 0 then
       grid_redraw()
