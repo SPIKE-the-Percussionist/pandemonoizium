@@ -30,6 +30,10 @@ E1–E3 pick a place: each turn walks your imp one place along the path, and he 
 
 The map has two areas. Past the FACTORY the path goes down into the fog bank (the blinking arrow) and comes out at the top of **THE DEAD LANDS**: craggy wastes, ruins and bone piles, with the **BONEYARD**, the **RACEWAY**, the **DATA PIT** and, at the bottom, the **DUNGEON**. Every place sits under clouds that part when your imp gets there. The map shows whichever area your imp is in. On the grid, press anywhere on the dim row where the arrow is (near the bottom of the caves, near the top of the Dead Lands) and the imp walks all the way to the other area. The two middle keys of the bottom row (4 and 5) jump straight to the caves or the Dead Lands.
 
+## The bites
+
+Every place shares the same 16 bites: short slices of one sound. With no file chosen, pandemoNOIZium builds its own 16-hit hell kit, or you can load your own sample in PARAMS > sample. See [Sample](#sample) near the end for how it's cut up and what length works best.
+
 ## The Tower
 
 The Prince of Hell juggles skulls on his balcony, and every skull is a bite of your sample. The skulls in the air are the loop. He drops one now and then, and it tumbles down the tower. The imps fork it, change it and flick it back up to him, or it falls into the pit, burns away bit by bit and is reborn clean at the top as a new bite of the sample.
@@ -50,7 +54,7 @@ The Prince of Hell juggles skulls on his balcony, and every skull is a bite of y
 
 What the imps do: floor 2 left = an octave down, floor 2 right = a fifth up, floor 3 left = stutter, floor 3 right = chop shorter. The changes stay on the skull when it goes back to the Prince, so the loop mutates. The pit burns the changes away.
 
-## Grid (128, portrait, USB top right)
+Grid in the tower:
 
 ![grid in the tower](doc/grid_tower.png)
 
@@ -62,17 +66,7 @@ What the imps do: floor 2 left = an octave down, floor 2 right = a fifth up, flo
 | 15 | gestures, hold (SHIFT + press latches): FUMBLE, STEADY, REV, INFERNO |
 | 16 | SHIFT · PIT (hold 1 s: burn the pit) · MAP · PLAY |
 
-On the map, press a place to walk there, and press it again to go in.
-
-## Arc (4 rings, portrait)
-
-![arc rings in the four places of the caves](doc/arc.png)
-
-![arc rings in the four places of the Dead Lands](doc/arc_deadlands.png)
-
-Rings count from the top. Each column is one place: the white names are what the rings do, the grey names what they do while you hold K1 or the grid's SHIFT. On the map, ring 1 walks your imp from place to place.
-
-In the tower: throw height, flick, mangle, burn time (turn right = longer). Hold K1 or the grid's SHIFT for clumsiness, catch speed, reverb and max skulls.
+Arc in the tower: throw height, flick, mangle, burn time (turn right = longer). Hold K1 or the grid's SHIFT for clumsiness, catch speed, reverb and max skulls. On the rings: the skulls being juggled fly round ring 1, rings 2 and 3 flash when an imp strikes a skull and when a skull changes, and fire flickers round ring 4 while skulls burn in the pit.
 
 ## The Harp
 
@@ -103,7 +97,7 @@ Grid in the harp:
 | 15 | gestures, hold (SHIFT + press latches): SNAP (all strings cut), TUNE (all strings wander), STILL (no bounce), FEAST (the Flicker Imp stops guarding) |
 | 16 | SHIFT · MOUTH (hold 1 s: feed the mouth) · MAP · PLAY |
 
-Arc in the harp: drop time (up = longer), bounce, bite ↔ string, ring time. Hold K1 or SHIFT for scale (minor, phrygian, harm minor, hirajoshi, whole tone, diminished, chromatic), root, reverb and max skulls. PARAMS > HARP also has scale, random bounce (sideways kicks, big springs back up, the odd string missed), skulls at start, knife twang (how loud a string's last pluck is when the knife imp cuts it: 65% is about a hard skull hit, 100% is louder, 0 is a silent cut) and flicker guard (how often the Flicker Imp swats). Every swat makes a tiny click of that skull's bite; turn it down or off with PARAMS > sound > bounce clicks (this also sets the tower's wall clicks).
+Arc in the harp: drop time (up = longer), bounce, bite ↔ string, ring time. Hold K1 or SHIFT for scale (minor, phrygian, harm minor, hirajoshi, whole tone, diminished, chromatic), root, reverb and max skulls. On the rings: a dot creeps round ring 1 to the next drop, ring 2 flashes when a string is hit, and ring 4 glows after every pluck. PARAMS > HARP also has scale, random bounce (sideways kicks, big springs back up, the odd string missed), skulls at start, knife twang (how loud a string's last pluck is when the knife imp cuts it: 65% is about a hard skull hit, 100% is louder, 0 is a silent cut) and flicker guard (how often the Flicker Imp swats). Every swat makes a tiny click of that skull's bite; turn it down or off with PARAMS > sound > bounce clicks (this also sets the tower's wall clicks).
 
 ## The Pachinko
 
@@ -144,7 +138,7 @@ Grid in the pachinko:
 | 15 | far left / far right: the parking spots (lit = parked; tap = send him out / call him home). Middle: gestures, hold (SHIFT + press latches): QUAKE (the machine shakes, skulls jostle), HELLFIRE (everything crushes the bits), STILL (no randomness, the imps freeze) |
 | 16 | SHIFT · MAW (hold 1 s: force the maw open) · MAP · PLAY |
 
-Arc in the pachinko: drop time, left aim, right aim, bounce. Hold K1 or SHIFT for hits to open the maw, meddle, reverb and max skulls. PARAMS > PACHINKO also has skulls at start, sink time, how long the maw stays open, how long it chews, maw savagery and Buer long rides.
+Arc in the pachinko: drop time, left aim, right aim, bounce. Hold K1 or SHIFT for hits to open the maw, meddle, reverb and max skulls. On the rings: a dot creeps round ring 1 to the next drop, rings 2 and 3 are pointers that swing like the chutes, and ring 4 flashes when a skull hits one of the sigils. With K1 or SHIFT held, ring 1 counts the hits on the maw. PARAMS > PACHINKO also has skulls at start, sink time, how long the maw stays open, how long it chews, maw savagery and Buer long rides.
 
 ## The Factory
 
@@ -194,7 +188,7 @@ Grid in the factory:
 | 15 | gestures, hold (SHIFT + press latches): STRIKE (all the imps stop and everything piles up; let go and every pile rushes on), OVERTIME (the imps work flat out, no slacking), NO FLOOR (every trapdoor drops: everything ends at the Regurgitator), FEED (every trapdoor shut: the Echo creature gets everything) |
 | 16 | SHIFT · BOSS (call him down) · MAP · PLAY |
 
-Arc in the factory: skull gap (turn right for a bigger gap), work speed, trapdoors, laziness. Hold K1 or SHIFT for jam size (the biggest pile lights up the ring), belt speed, reverb and max skulls. PARAMS > FACTORY also has skulls at start, monster bite, and an amount for each monster: echo feedback, furnace drive, grind smear and spit back up (how often the Regurgitator sends a skull back round instead of swallowing it).
+Arc in the factory: skull gap (turn right for a bigger gap), work speed, trapdoors, laziness. Hold K1 or SHIFT for jam size (the biggest pile lights up the ring), belt speed, reverb and max skulls. On the rings: ring 1 flashes when the horn lets a skull go, ring 2 when the imps work, ring 3 when a trapdoor drops and ring 4 when an imp slacks off. PARAMS > FACTORY also has skulls at start, monster bite, and an amount for each monster: echo feedback, furnace drive, grind smear and spit back up (how often the Regurgitator sends a skull back round instead of swallowing it).
 
 ## The Boneyard
 
@@ -233,7 +227,7 @@ Grid in the boneyard:
 | 15 | key 1: FIRE a skull now. Key 8: call THE HAND up |
 | 16 | SHIFT · MAP · PLAY |
 
-Arc in the boneyard: fire rate (or division), aim far/near, aim left/right, spread. Hold K1 or SHIFT for crush time, undead respawn, reverb and max skulls.
+Arc in the boneyard: fire rate (or division), aim far/near, aim left/right, spread. Hold K1 or SHIFT for crush time, undead respawn, reverb and max skulls. On the rings: a dot creeps round ring 1 to the next shot (on the clock, the picked division flashes when the cannon fires), and rings 2 and 3 are pointers showing the aim. With K1 or SHIFT held, a dot creeps round ring 1 while the hand crushes a skull.
 
 PARAMS > BONEYARD also has: **bounce** (how springy the skulls are and how many things they hit before they drop: 0 is one hit, up to 11), skulls at start, cannon fires (free or on the clock), **fire while crushing** (off by default: the hand stops the cannon. Turn it on to keep firing through the quake), **quake** (off: no shaking and no stutter, the skull just shakes and blows up), **sound** (**ringing**, or **sample + effects**: no strings, what a skull hits changes your sample instead. Headstones pitch it by their size, the obelisk plays it low and slow, the far headstones an octave up, the cannon crunches it), the hand, and undead respawn time.
 
@@ -322,7 +316,7 @@ Grid in the data pit:
 | 15 | hold a key: that bit is forced OFF (OFF wins). SHIFT + a key on row 14 or 15 latches it (press again with SHIFT to let go). Forced bits light the panels too, and all bits off is silence |
 | 16 | SHIFT · MAP · PLAY |
 
-Arc in the data pit: formula, step, imp busyness, effects. Hold K1 or SHIFT to fine-tune the formula's 1st and 2nd numbers, and for reverb and stereo width. Turning a number by hand keeps the imps off it for 2 bars.
+Arc in the data pit: formula, step, imp busyness, effects. Hold K1 or SHIFT to fine-tune the formula's 1st and 2nd numbers, and for reverb and stereo width. On the rings: rings 1 and 2 have a dot for each formula and each step, the picked one bright. Turning a number by hand keeps the imps off it for 2 bars.
 
 PARAMS > DATA PIT also has stereo width, reboot (t back to 0) and formula numbers back.
 
@@ -372,13 +366,44 @@ Arc in the dungeon: imp speed (with the imp's energy shown at the bottom of the 
 
 PARAMS > DUNGEON also has: **respawn** (last fire bowl, this room or the start), **effects** (how strong the creatures' sound effects are: the echo, the smear, the chewing), stereo width, and build a new dungeon.
 
+## Grid and arc
+
+Every place has its own grid and arc layout, listed in its section above. This is what they all share.
+
+**Grid** (128, portrait, USB top right). On the map, press a place to walk there, and press it again to go in. In the places, rows 1–2 are usually your 16 bites and row 16 holds SHIFT, MAP and PLAY. SHIFT + a fader key sets that fader back to its default.
+
+**Arc** (4 rings, portrait). Rings count from the top. On the map, ring 1 walks your imp from place to place. Ring 1 has a dot for each place, bright where your imp is. In the places, a ring that fills up shows how far a setting is turned, and a ring of separate dots is a list to pick from, the picked one bright. The max skulls ring has 16 dots: bright for the skulls in play, dim up to the max. Many rings also flash or move with what's happening in the place: each place's section says how. In each picture below, a column is one place: the white names are what the rings do, the grey names what they do while you hold K1 or the grid's SHIFT.
+
+![arc rings in the four places of the caves](doc/arc.png)
+
+![arc rings in the four places of the Dead Lands](doc/arc_deadlands.png)
+
 ## PARAMS
 
 The first page has what every place shares: the **sample** settings and the **sound** settings. Below them, each place has its own sub page (K3 opens it, K2 goes back): **TOWER**, **HARP**, **PACHINKO**, **FACTORY**, **BONEYARD**, **RACEWAY**, **DUNGEON** and **DATA PIT**. The last one, **SETUP**, has where the script starts (start at), fade time, underworld rumble, voices, and the grid, arc and screen settings.
 
 ## Sample
 
-With no file chosen, pandemoNOIZium builds its own 16-hit hell kit. Pick a file in PARAMS > sample. To go back to the hell kit, use PARAMS > sample > clear sample (hell kit). Slicing: equal (16 even bites), hits (found in the sound) or fixed (ms). Sample start / end chooses the part that gets sliced, and max bite length keeps long slices short.
+Every place shares the same 16 **bites**: short slices of one sound. With no file chosen, pandemoNOIZium builds its own 16-hit **hell kit** (a quarter second each: booms, snaps, clangs, clicks, bells, buzzes and hiss, the second eight a retuned copy of the first eight).
+
+**Your own sample.** Pick any file from `dust/audio` in PARAMS > sample (anything norns can play: wav, aiff, flac). Long files are fine but take a moment to load. Only the **left channel** is used, so a stereo file plays as mono. When it's loaded, the script cuts the sound into 16 bites, and every skull, creature and crunch in every place plays one of them. The bite strips (the tower's skulls, the harp's teeth, the little skulls in the pachinko and the factory, rows 1–2 on the grid) show how loud each bite is.
+
+How the sound is cut, in PARAMS > sample:
+
+- **sample start / end**: which part of the file gets cut up (the rest is left out)
+- **slicing**:
+  - **equal** (the default): 16 even bites across that part. Good for loops, speech, anything
+  - **hits**: the engine listens for hits (drums, plucks, anything with a clear attack) and starts a bite on each. More than 16 hits: it picks 16 spread across them. Fewer: it goes round them again, so some bites repeat. Fewer than 2: it falls back to equal
+  - **fixed**: every bite is **fixed bite** long (20–2000 ms, default 250), laid end to end from the start and wrapping round if they run past the end
+- **max bite length** (default 500 ms): cuts any bite longer than this short. Turn it up for long, droning bites from a long file
+
+**Suggested sample length:** For the most variety, use something **2 to 10 seconds** long. With equal slicing that gives 16 bites of about an eighth of a second to half a second each, all different. Past about 8 seconds the bites are longer than max bite length, so each one is just the start of its slice: that's fine, but turn max bite length up if you want more of each. For hits slicing, use something with at least 16 clear hits, like a bar or two of busy drums.
+
+Under about a third of a second, the bites can't all be different: every bite is at least 20 ms long, so on a short sound they overlap and sound alike. On a sound shorter than about 20 ms, the last bites run past the end of the file and are mostly silent. Fixed slicing on a short sound repeats only a few bites. A single short hit still works, but you hear the same few sounds over and over. On a long file, use sample start / end to pick the part you want.
+
+Changing any of these settings re-cuts the bites straight away, while it plays. **reborn skulls** (PARAMS > sound) decides whether a skull that's burned, eaten or crushed comes back as a new bite or keeps the same one.
+
+To go back to the hell kit, use PARAMS > sample > clear sample (hell kit).
 
 ## Sound
 
